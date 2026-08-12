@@ -1,0 +1,122 @@
+# SPEC-005 — B3 Extract Import & Reconciliation
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **PRD source** | [F2](PRD#f2--b3-import--reconciliation) (FR-2.1–2.26), [§4.3–4.4](PRD#43-freshness-and-staleness-ux) (FR-4.1–4.5) |
+| **Depends on** | SPEC-003, SPEC-006 (ledger), SPEC-004 (CPF stripping) |
+| **Milestone** | M1 |
+
+# Description
+
+Ingestion of the three `.xlsx` extracts a user exports from investidor.b3.com.br, and reconciliation of the resulting ledger against B3's own position snapshot.
+
+This is the feature the product lives or dies on. B3's Área do Investidor APIs are B2B-only — *"Não oferecemos acesso direto às APIs para pessoas físicas"* — so file import is how custody data enters the system (PRD §4.1). It must be forgiving of user error, impossible to corrupt through repetition, and transparent about what it did.
+
+All custody ingestion passes through a single **ingestion port** accepting normalized transaction and position records. The `.xlsx` parsers are one implementation; manual entry (SPEC-006) is a second; an Open Finance aggregator adapter is a designed-for third.
+
+# Business rules
+
+## Parsing
+
+| ID | Rule |
+|---|---|
+| BR-005-01 | Three extracts are supported, each with a distinct role: **Movimentação** (richest source — earnings, splits, subscriptions, transfers, amortisations), **Negociação** (authoritative trade record with tradeable ticker), **Posição** (point-in-time snapshot; the **only** source of contracted rates for CDB/LCI/LCA). |
+| BR-005-02 | Accepts `.xlsx` and `.xls` up to the configured size cap (default 10 MB). |
+| BR-005-03 | The extract type is identified from **file structure, not filename** — users rename files. |
+| BR-005-04 | Column detection tolerates leading metadata rows and minor header variations, and does not depend on column order. |
+| BR-005-05 | An unidentifiable or unparseable file produces a specific, actionable error naming what was expected. Generic failure messages are a defect. |
+| BR-005-06 | The Posição fixed-income tab is parsed for indexer, contracted rate, issue date and maturity, creating or updating a `FixedIncomeContract`. |
+| BR-005-07 | **CPF is stripped at parse time and never persisted** (SPEC-004, BR-004-02). |
+| BR-005-08 | No parsing or file-format logic exists outside an ingestion adapter. Everything downstream consumes only the normalized record. |
+
+## Staging & commit
+
+| ID | Rule |
+|---|---|
+| BR-005-09 | Upload stages rows into an `ImportBatch` with status `pending`. Nothing reaches the ledger before user confirmation. |
+| BR-005-10 | The preview summarises: rows read, new rows, duplicates skipped, rows needing attention, and the resulting date range. |
+| BR-005-11 | The user can drill into any category and inspect individual rows before committing. |
+| BR-005-12 | Cancelling writes nothing to the ledger and deletes the staged rows and the source file. |
+| BR-005-13 | Commit is atomic: the batch applies fully or not at all. |
+
+## Idempotency
+
+| ID | Rule |
+|---|---|
+| BR-005-14 | Each row receives a deterministic natural key: `date + normalized product + movement type + quantity + value + institution + user`. |
+| BR-005-15 | A row whose natural key already exists is classified as duplicate and skipped, not inserted. Enforced by a unique constraint (DM-1), not by application logic alone. |
+| BR-005-16 | **Genuine same-day identical transactions are not duplicates.** Two identical buys of the same ticker at the same price on the same day are real. An occurrence counter within the natural key distinguishes the second legitimate occurrence from a re-imported row. |
+| BR-005-17 | Re-importing an identical file produces zero new ledger rows and reports as such. |
+
+## Unmapped data
+
+| ID | Rule |
+|---|---|
+| BR-005-18 | B3 `Movimentação` types map to internal transaction types through an explicit, **versioned** mapping table. |
+| BR-005-19 | An unrecognised movement type is **never silently dropped**. It is imported with status `unclassified`, excluded from all calculations, and surfaced in the "Needs attention" queue. |
+| BR-005-20 | The user can manually classify an `unclassified` row, bringing it into calculations. |
+| BR-005-21 | Unmapped type strings are logged (the type string only, no values) so the mapping table can be extended. |
+
+## Reconciliation
+
+| ID | Rule |
+|---|---|
+| BR-005-22 | Committing a batch containing a Posição file triggers comparison of computed positions against the B3 snapshot as of that date. |
+| BR-005-23 | The report lists per asset: computed quantity, B3 quantity, difference. |
+| BR-005-24 | Discrepancies are explained by likely cause where determinable: missing history before the import range, unclassified rows affecting that asset, an uncaptured corporate event. |
+| BR-005-25 | Accepting the B3 figure creates a dated, clearly-labelled **adjustment transaction**. History is never silently overwritten. |
+| BR-005-26 | Portfolio reconciliation status (`reconciled` / `discrepancies found` / `never reconciled`) is visible on the dashboard. |
+
+## Freshness
+
+| ID | Rule |
+|---|---|
+| BR-005-27 | Every screen showing portfolio value displays the valuation as-of date and the date of the most recent custody import. |
+| BR-005-28 | When the last import exceeds the configured staleness threshold (default 30 days), a non-blocking refresh prompt appears with a direct link and the steps. |
+| BR-005-29 | Optional monthly email reminder, opt-in, per SPEC-004 consent rules. |
+
+# Acceptance Criteria
+
+- [ ] Guided onboarding walks a first-run user through exporting all three files, with screenshots, advising the earliest available date.
+- [ ] Files upload together or individually, in any order.
+- [ ] A renamed file is still correctly identified by structure.
+- [ ] A file with leading metadata rows and reordered columns parses correctly.
+- [ ] An unparseable file yields an error naming the expected structure, not a generic failure.
+- [ ] Contracted rate, indexer, issue date and maturity are extracted from the Posição fixed-income tab into `FixedIncomeContract`.
+- [ ] No CPF exists anywhere after importing a real extract (joint with SPEC-004).
+- [ ] The preview shows accurate counts and no ledger row exists until commit.
+- [ ] Cancelling leaves the ledger unchanged and removes staged rows and the source file.
+- [ ] A commit interrupted mid-way leaves no partial batch.
+- [ ] **Importing full history, then re-importing an overlapping range, yields identical positions and zero duplicates.**
+- [ ] Two genuine identical same-day trades both import; re-importing that file adds neither again.
+- [ ] An unknown movement type imports as `unclassified`, is excluded from calculations, and appears in "Needs attention".
+- [ ] Classifying an unclassified row brings it into calculations and triggers recalculation.
+- [ ] Reconciliation against a same-date Posição snapshot reports zero discrepancies for a correctly imported portfolio.
+- [ ] An induced discrepancy is reported per asset with a plausible cause.
+- [ ] Accepting a B3 figure creates a visible adjustment transaction, not an edit to history.
+- [ ] An import of 10,000 rows previews in under 30s and commits in under 60s.
+- [ ] Import staleness prompt appears after the configured threshold and the threshold is config-driven.
+
+# Out of Scope
+
+- Automatic sync from B3 by API or credential-based scraping (PRD §4.1 — unavailable and rejected respectively).
+- The Open Finance aggregator adapter — the port is built, the adapter is v2.
+- Broker-specific note (nota de corretagem) parsing.
+- Investment fund (fundos) positions.
+- OFX, CSV or any non-B3 file format.
+- Manual transaction entry (SPEC-006).
+- Tax basis or IR reporting derived from imports.
+- Editing history in place to resolve discrepancies — explicitly replaced by adjustment transactions.
+
+# Decision Logs
+
+| # | Decision | Alternatives considered | Rationale |
+|---|---|---|---|
+| DL-005-01 | **File import as the v1 ingestion mechanism.** | B3 API direct; Open Finance aggregator; credential scraping | B3 APIs are B2B-only and unavailable to individuals. Aggregators cost ~R$2.5–6k/month and need a CNPJ. Scraping needs stored B3 credentials — rejected in SPEC-003 DL-003-05. File import is free, legal and robust; its cost is manual friction, mitigated by staleness UX. |
+| DL-005-02 | **Staged preview before commit, always.** | Import directly with an undo | Undo of a partially-applied financial ledger is far harder than preview-then-commit, and the user's trust is established or destroyed on the first import. Seeing what will happen beforehand is worth the extra step. |
+| DL-005-03 | **Structure-based file identification, not filename.** | Require specific filenames; ask the user which file is which | Users rename downloads. Asking adds a step and users guess wrong. Structure is unambiguous and costs nothing. |
+| DL-005-04 | **Natural-key dedupe with an occurrence counter.** | Hash the whole row; trust B3 transaction IDs; ask the user to avoid overlaps | B3 extracts carry no stable per-row identifier. A plain hash would wrongly collapse two genuine identical same-day trades into one — a real and silent data-loss bug. The occurrence counter distinguishes "same row imported twice" from "two real identical trades". |
+| DL-005-05 | **Unmapped types imported as `unclassified` rather than dropped or guessed.** | Drop them; map to a best-guess type | Dropping loses data silently and breaks reconciliation with no explanation. Guessing corrupts calculations invisibly. Surfacing keeps the ledger honest and turns an unknown into a visible, resolvable item — and feeds the mapping table. |
+| DL-005-06 | **Discrepancies resolved by adjustment transaction, never by editing history.** | Overwrite computed positions with B3's figures | Overwriting destroys the audit trail and violates the PRD's "every number is explainable" principle. An adjustment row is visible, dated, reversible, and explains itself in the transaction list. |
+| DL-005-07 | **Source file deleted after commit or cancel.** | Retain for support and re-processing | Retention would ease debugging, but the file is the only place a raw CPF exists (SPEC-004 DL-004-04). Parsed rows carry everything needed. |
