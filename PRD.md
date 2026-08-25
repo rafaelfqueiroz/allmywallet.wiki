@@ -92,6 +92,8 @@ Early 40s, building a dividend portfolio explicitly meant to supplement her inco
 | **Compliance** | Multi-tenant isolation, full LGPD program |
 | **Currency** | BRL only |
 
+**F7–F9 are specified but post-launch.** Wallet balancing, buy/sell opportunity rules and wallet goals are fully specified (SPEC-017, SPEC-018, SPEC-019) and scheduled for **M7**, after the M0–M6 set that constitutes a launchable product. Nothing in M0–M6 depends on them.
+
 ### 3.2 Out of scope for v1
 
 | Excluded | Why |
@@ -511,6 +513,181 @@ The database is the system of record for quotes; the provider is only consulted 
 
 ---
 
+### F7 — Wallet balancing
+
+Concentration builds silently: winners run, contributions land unevenly, and a position that began as a tenth of a wallet becomes a third without any single decision having been taken. F7 lets a user state the proportions they intended and shows the distance from them.
+
+**Every number here originates with the user.** The product stores targets that were typed in, compares them to a price it already displays, and never originates a threshold, ranks an asset, or names a trade. That constraint is what makes the feature a calculator rather than an opinion, and it is what closes [Q6](#open-questions) without reopening risk R7. Detailed in [SPEC-017](Specs).
+
+> **A note on requirement numbering.** F7 uses `FR-7.x`, but F8 and F9 use `FR-9.x` and `FR-10.x` — `FR-8.x` belongs to the non-functional requirements in §8 and is fully allocated. The gap is deliberate; renumbering §8 would invalidate citations in four existing specs.
+
+#### F7.1 Targets
+
+| ID | Requirement |
+|---|---|
+| FR-7.1 | A wallet **may** define target allocations. Targets are optional and a wallet without them is unchanged. |
+| FR-7.2 | A wallet is in one of two target modes, stored per wallet: **equal-weight** or **manual**. |
+| FR-7.3 | Targets are a percentage of **market value**, consistent with how Composition computes shares (§6, FR-5.21). |
+| FR-7.4 | Targets must total **exactly 100%**. Any other total is rejected at write time. |
+| FR-7.5 | Equal-weight mode derives each target as `100 / n` over the targeted assets rather than storing them. |
+| FR-7.6 | In equal-weight mode, an asset joining or leaving **recomputes every target automatically** — the mode is a standing instruction, in the same class as FR-4.19. |
+| FR-7.7 | In manual mode targets **never change by themselves**. A new asset enters at a 0% target and the wallet is flagged for review until targets total 100% again. |
+| FR-7.8 | Mode changes are explicit, and switching to equal-weight confirms before discarding hand-set targets. |
+
+#### F7.2 The targeted universe
+
+| ID | Requirement |
+|---|---|
+| FR-7.9 | **Fixed income is excluded from targets.** CDB, LCI, LCA and Tesouro Direto never carry one and never count toward the 100%. |
+| FR-7.10 | The balance view **states the share of the wallet its targets cover** — otherwise it reports balance over a subset and understates concentration. |
+| FR-7.11 | A wallet holding only fixed income offers no target form and explains why. |
+| FR-7.12 | Unassigned quantity (FR-4.11) belongs to no wallet and appears in no wallet's targets. |
+
+#### F7.3 Drift
+
+| ID | Requirement |
+|---|---|
+| FR-7.13 | An asset's current allocation is its market value as a share of the wallet's **targeted** market value. |
+| FR-7.14 | Drift is `current − target`, in percentage points, signed. |
+| FR-7.15 | An asset is **out of tolerance** beyond a configurable threshold (§8.7; default 5 percentage points). |
+| FR-7.16 | A wallet is **out of balance** when at least one targeted asset is out of tolerance. |
+| FR-7.17 | Out-of-balance wallets surface in the existing "Needs attention" queue (FR-4.21), not a second one. |
+
+#### F7.4 The gap
+
+| ID | Requirement |
+|---|---|
+| FR-7.18 | Each targeted asset shows drift in percentage points, in R$, and as an approximate share count — **in both directions**. |
+| FR-7.19 | **No wording may recommend an action** (FR-5.24 applies unchanged). Figures are labelled as distance from the user's own target. |
+| FR-7.20 | Share counts are marked **approximate**, because the quote carries a delay (F6.1). |
+| FR-7.21 | An asset with a stale or missing quote shows drift as **unavailable** rather than computing it from an old price. |
+
+#### F7.5 Interaction with allocation
+
+| ID | Requirement |
+|---|---|
+| FR-7.22 | Targets and quantity allocations are independent: changing one never changes the other. |
+| FR-7.23 | Splits, grupamentos and bonificações leave targets unchanged — they are percentages, and FR-4.23 already adjusts allocations by the same ratio. |
+| FR-7.24 | Targets are **current-state**. Editing one restates no historical figure anywhere in the product. |
+
+---
+
+### F8 — Buy/sell opportunity
+
+Following every price movement across a portfolio is work nobody does reliably. F8 lets a user write down the prices that would matter to them and have the product watch instead — showing each asset's state on screen and emailing when it changes.
+
+**Two external constraints shaped it.** The quote budget is the first: F6 derives the polling set from actual positions and deliberately keeps casual lookups out of it (FR-6.20), against a ceiling risk R5 already rates as the most likely to bite. So **rules exist only on assets the user holds**, and evaluation is attached to quote writes rather than to a schedule — the feature adds *zero* provider requests. The cost is stated rather than hidden: the buy state means *add to* a position, never *open* one.
+
+The second is the advice line. The product supplies no thresholds and no view about any asset. Even the meaning of a bound is the user's — "below R$ 30" is a buy for someone averaging down and a sell for someone running a stop-loss. Detailed in [SPEC-018](Specs).
+
+#### F8.1 What can carry a rule
+
+| ID | Requirement |
+|---|---|
+| FR-9.1 | A rule exists only on an asset the user **currently holds** in a non-zero position. |
+| FR-9.2 | A rule exists only on an asset with an **observable market price** — variable income and Tesouro Direto. CDB, LCI and LCA can never carry one. |
+| FR-9.3 | Closing a position **deactivates and retains** its rules; holding the asset again reactivates them unchanged. |
+| FR-9.4 | Rules are per user. Two users watching the same asset share nothing but the quote. |
+
+#### F8.2 The rule model
+
+| ID | Requirement |
+|---|---|
+| FR-9.5 | An asset carries **at most one lower and one upper bound**, each optional; at least one must be set. |
+| FR-9.6 | Each bound carries a **user-chosen state** — buy, hold or sell. The product never assigns one. |
+| FR-9.7 | The user chooses the **default state** between the bounds; it defaults to hold. |
+| FR-9.8 | The lower bound must be **strictly below** the upper, enforced at write time, so no price can match both. |
+| FR-9.9 | Thresholds are absolute BRL amounts. v1 offers **no derived thresholds** — nothing computed from average cost, historical range or yield. |
+| FR-9.10 | Thresholds are money and obey §6.8 — never floating point at any point. |
+
+#### F8.3 Evaluation
+
+| ID | Requirement |
+|---|---|
+| FR-9.11 | Rules are evaluated **when a quote is written** (FR-6.17), never on their own schedule. The feature adds **no requests** to the budget. |
+| FR-9.12 | The state is the matching bound's state, or the default state between bounds. |
+| FR-9.13 | The **last observed state is persisted** per rule, so a change is distinguishable from a repeat. |
+| FR-9.14 | Evaluation uses the same stored quote the product displays, so no two screens can disagree about the price. |
+| FR-9.15 | **A crossing that reverses inside the polling interval is never observed.** This is stated where rules are configured, not buried in help. |
+| FR-9.16 | With no usable quote the state reads **unknown**; a state is never carried forward from a price known to be old. |
+
+#### F8.4 Display
+
+| ID | Requirement |
+|---|---|
+| FR-9.17 | State is shown as a colour **and** a text label — buy green, hold yellow, sell blue. Colour is never the sole carrier (§8.6). |
+| FR-9.18 | Wording states the **user's own rule**, never the product's judgement (FR-5.24). |
+| FR-9.19 | State appears on a watch screen and as a badge in the holdings list, with quote timestamp and delay tier alongside. |
+| FR-9.20 | The watch screen shows, per asset: current price, both bounds, current state, and the time of the last email sent. |
+
+#### F8.5 Notification
+
+| ID | Requirement |
+|---|---|
+| FR-9.21 | Email is sent when the evaluated state **differs from the last observed state**. A repeat sends nothing. |
+| FR-9.22 | A configurable **cooldown** (§8.7; default 24h) then suppresses further email for that asset. |
+| FR-9.23 | Every send is recorded in a **notification log** keyed on the triggering observation, so an at-least-once retry cannot resend. |
+| FR-9.24 | A genuine second crossing inside the cooldown **is suppressed**. In-app state stays current, and FR-9.20 makes the suppression visible. |
+| FR-9.25 | Email requires **explicit opt-in** recorded as consent (§8.2); it is off by default, and the in-app feature works fully without it. |
+| FR-9.26 | **Per-asset mute** and a **global unsubscribe** are available, and unsubscribe is honoured without sign-in. |
+| FR-9.27 | Email is sent only during market hours plus a configurable quiet window, is pt-BR, and carries **only** the asset, its price, the user's threshold and the state — no CPF, no position size, no portfolio value. |
+
+---
+
+### F9 — Wallet goals
+
+Wallets exist because money has purposes. F4 already lets a wallet record a goal, but as decoration. F9 promotes it: a goal becomes a number the product measures against.
+
+Two kinds, matching the two questions a purpose-driven wallet raises. A **growth** goal asks *how much have I built* — as amount invested or as current value. An **earnings** goal asks *how much is it paying me*, which is the question Marina's persona (§2.2) exists for: a dividend wallet is not built to be large, it is built to produce income.
+
+**A goal carries an amount but no target date.** Without a date there is no required-pace line and no projection, so the burn-up chart answers "how far have I come" and cannot answer "am I on track". That is a deliberate simplification, and the chart is honest about it rather than implying a schedule nobody set. Detailed in [SPEC-019](Specs).
+
+#### F9.1 Model
+
+| ID | Requirement |
+|---|---|
+| FR-10.1 | A goal belongs to exactly **one wallet**. |
+| FR-10.2 | A wallet may hold **more than one goal**, of either kind, at once. |
+| FR-10.3 | A goal is **growth** or **earnings**; the kind is fixed at creation. |
+| FR-10.4 | A goal has an amount in BRL and **no target date**. This supersedes F4's descriptive wallet goal, whose text becomes the goal's name. |
+| FR-10.5 | A growth goal names its **basis** — *amount invested* (contributions at cost) or *current value* (market value). |
+| FR-10.6 | An earnings goal names a **period** — monthly or yearly — and an amount. |
+| FR-10.7 | Goal amounts are money and obey §6.8. |
+| FR-10.8 | Deleting a wallet deletes its goals; it never deletes transactions or allocations. |
+
+#### F9.2 Growth goals
+
+| ID | Requirement |
+|---|---|
+| FR-10.9 | Growth progress is **cumulative since the wallet's first allocation** and never resets. Invested amount and market value are stocks, not annual flows. |
+| FR-10.10 | The chart is a **burn-up**: the real line from daily valuation snapshots plus a **horizontal goal line**. There is no pace line and no projection. |
+| FR-10.11 | On the *amount invested* basis, progress uses allocated quantities at their cost basis at allocation (FR-4.27). |
+| FR-10.12 | On the *current value* basis, progress uses market value, with accrued fixed income marked **estimated** (CR-1). |
+| FR-10.13 | The growth chart is **not** year-scoped; FR-10.18 governs the earnings chart only. |
+
+#### F9.3 Earnings goals
+
+| ID | Requirement |
+|---|---|
+| FR-10.14 | Monthly income comes from the Earnings report's projection at wallet scope (F5.3). F9 computes no income of its own. |
+| FR-10.15 | A **monthly** goal renders as a horizontal line across the twelve months of the selected year. |
+| FR-10.16 | A **yearly** goal renders against cumulative income within the selected year. |
+| FR-10.17 | A **year-to-date average** line accompanies the bars: the mean of months elapsed in the selected year. It **resets each January** and reads no data from outside that year — deliberately *not* the 12-month moving average used in F5.3, and both charts label which line they show. |
+| FR-10.18 | The earnings chart shows **exactly one calendar year**, user-selected, defaulting to the current one. **No series, figure or axis may span a year boundary.** |
+| FR-10.19 | The **current month's income** is shown as its own figure; on a closed year it is replaced by that year's total. |
+| FR-10.20 | A selected year with no income renders an explicit empty state, never a row of zeros. |
+
+#### F9.4 Achievement
+
+| ID | Requirement |
+|---|---|
+| FR-10.21 | A goal is **achieved** when progress reaches or exceeds its amount — for an earnings goal, within the period it names. |
+| FR-10.22 | Achieved goals are marked with the **date achieved** and stay visible. Nothing archives or deletes automatically. |
+| FR-10.23 | **One email** is sent on achievement where the user has opted in (FR-9.25's consent model applies unchanged). |
+| FR-10.24 | A goal falling back below its amount **keeps** its achieved marker and date — the marker records an event, not a current status. Goals are current-state: editing an amount moves the goal line and nothing else. |
+
+---
+
 ## 6. Calculation rules
 
 These are product decisions, not implementation details. Each one changes what the user sees, and reasonable people choose differently — so each is stated with its rationale.
@@ -825,8 +1002,9 @@ The clearest live example is the quote cadence: FR-6.15 already requires the sys
 | **M4 — Market data & valuation** | Intraday quote refresh + official close capture, Tesouro/BCB jobs, fixed-income accrual, valuation snapshots | Portfolio value is correct, moves during the session, and needs no user action |
 | **M5 — Reports** | Performance, Portfolio Value, Earnings, Composition, with the shared scope/grouping/period controls (F5.0) | All four agree with each other; TWR/XIRR validated against worked examples |
 | **M6 — LGPD hardening** | Export, deletion, consent records, audit log, retention, privacy policy | Every Art. 18 right exercisable self-service; deletion verified complete |
+| **M7 — Balancing, opportunity & goals** | Wallet target allocations and drift (F7), buy/sell opportunity rules with email notification (F8), wallet growth and earnings goals (F9) | Targets total 100% and drift reconciles; rules evaluate with **zero** added provider requests; goals reconcile to Portfolio Value and to Earnings |
 
-M0–M2 constitute the smallest genuinely useful product: consolidated, trustworthy holdings. M4–M5 are what make it worth returning to.
+M0–M2 constitute the smallest genuinely useful product: consolidated, trustworthy holdings. M4–M5 are what make it worth returning to. **M7 is the first post-launch increment** — nothing before it depends on it, and it is the milestone that answers Q6.
 
 ---
 
@@ -854,7 +1032,7 @@ M0–M2 constitute the smallest genuinely useful product: consolidated, trustwor
 | Q3 | Add IR/tax reporting (posição em 31/12, realized gains, DARF support)? High value to Brazilian users, high accuracy bar, real liability. | Potentially the strongest retention feature | Product |
 | Q4 | Model IR/IOF on fixed income to show net values (§6.5)? | Improves accuracy of Portfolio Value for fixed-income-heavy users | Product |
 | Q5 | Do sector classifications need a paid data source, or is free coverage sufficient for FR-5.21? | Affects Composition completeness | Engineering |
-| Q6 | Should wallets support target allocations and rebalancing alerts? Natural extension, but edges toward advice. | Feature scope + regulatory posture | Product |
+| Q6 | **Decided: yes, as F7 (M7).** Wallets support target allocations and drift against them. The advice concern that kept this open is answered by requiring **every threshold to originate with the user** — the product supplies arithmetic against a target that was typed in, never a threshold, a ranking or a recommendation. SPEC-015’s exclusion is superseded; FR-5.24 stands unchanged. | Feature scope + regulatory posture | Product |
 | Q7 | **Decided: launch on the free tier (~30 min).** The open part is *when* to upgrade. FR-6.15 degrades the cadence automatically as the asset universe grows, so the trigger is a business call: pay ~R$100/mo (~15 min, 150k requests, 10 tickers/call) once degradation is hurting the experience, or once dividend data is needed (Q8). Architecture makes it a config change (FR-6.10). | Running cost vs. freshness and asset-count headroom | Product |
 | Q8 | **Where do announced-but-unpaid earnings come from?** The free quote tier excludes dividend data and B3's Eventos Provisionados API is B2B-only, so FR-5.19 ships degraded. Options: upgrade the provider plan, scrape RI announcements, or drop the forward-looking view from v1. | FR-5.19 completeness — the "expected income" view Marina wants | Product |
 
@@ -886,6 +1064,9 @@ Every requirement from the original brief, and where it is met.
 | Report: Patrimônio | F5.2 | Named **Portfolio Value** in English (rationale in F5.2); "Patrimônio" in the pt-BR UI. Value over time, decomposed into contributions / price / earnings |
 | Report: Earnings | F5.3 | By month, asset, type; yield on cost; upcoming income |
 | Report: Composition | F5.4 | By class, asset, sector, institution, wallet; drift over time |
+| **Balance a wallet across its assets by proportion** | **F7 (FR-7.1–7.24)** | Equal-weight or manual targets as a share of market value, forced to total 100%; drift shown in percentage points, R$ and share count in both directions. Fixed income excluded and the targeted share stated on screen (FR-7.10). No wording recommends an action (FR-7.19) |
+| **Watch assets for buy/sell opportunities** | **F8 (FR-9.1–9.27)** | User-set lower and upper bounds, each carrying a user-chosen state, so the same threshold expresses averaging down or a stop-loss. Green/yellow/blue with text labels; email on state change with a configurable cooldown. Held assets only, so the quote budget is untouched (FR-9.11) |
+| **Goals for a wallet — growth and earnings** | **F9 (FR-10.1–10.24)** | Growth burn-up against a flat goal line, cumulative and undated; earnings goal charted one calendar year at a time with a year-to-date average. Promotes F4's descriptive wallet goal to a measured one (FR-10.4) |
 | **Organize report data by group — asset type or wallet** | **F5.0 (FR-5.25–5.35)** | Scope and grouping are independent controls shared by all four reports. Grouping options: asset class, wallet, individual asset, sector, institution. Totals are invariant across groupings (FR-5.31) |
 | **Wallet allocation defaults to the full position and auto-increments on purchase** | **F4.1–F4.2 (FR-4.8, FR-4.15–4.20)** | One-click assignment takes the whole position; later buys flow into the same wallet with no user action, reported in the import summary. Auto-increment applies **only** to assets held in a single wallet — a purchase of a split asset is never distributed by inference (FR-4.16) and waits in "Needs attention" |
 | **Prices should reflect intraday movement, not only end-of-day** | **F6.1 (FR-6.1–6.3, FR-6.12, FR-6.15)** | Launches on the most frequent **free** option: ~30-min delayed intraday refresh during the session; official close is authoritative for history. Real-time declined — it needs a licensed B3 distributor agreement with a per-end-user fee |

@@ -5,6 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F5.2](PRD#f52-portfolio-value-pt-br-patrimônio) (FR-5.8–5.13) |
 | **Depends on** | SPEC-009, SPEC-011 |
+| **Required by** | SPEC-019 |
 | **Milestone** | M5 |
 
 # Description

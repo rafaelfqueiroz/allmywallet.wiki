@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F6](PRD#f6--market-data-sync) (FR-6.1–6.24) |
 | **Depends on** | **SPEC-002 (blocking)**, SPEC-003 |
-| **Required by** | SPEC-009, SPEC-012, SPEC-013, SPEC-015 |
+| **Required by** | SPEC-009, SPEC-012, SPEC-013, SPEC-015, SPEC-017, SPEC-018 |
 | **Milestone** | M4 |
 
 # Description

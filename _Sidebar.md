@@ -22,3 +22,6 @@
 - [SPEC-014](SPEC-014-Earnings-Report)
 - [SPEC-015](SPEC-015-Composition-Report)
 - [SPEC-016](SPEC-016-Platform-Performance-Accessibility)
+- [SPEC-017](SPEC-017-Wallet-Balancing)
+- [SPEC-018](SPEC-018-Buy-Sell-Opportunity)
+- [SPEC-019](SPEC-019-Wallet-Goals)

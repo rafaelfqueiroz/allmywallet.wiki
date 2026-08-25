@@ -5,6 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [§8.2](PRD#82-lgpd-compliance) (FR-8.6–8.22) |
 | **Depends on** | SPEC-001, SPEC-003, SPEC-005 (CPF stripping at parse) |
+| **Required by** | SPEC-018, SPEC-019 (notification consent) |
 | **Milestone** | M6 (with FR-8.7 pulled forward into M1) |
 
 # Description
@@ -30,7 +31,7 @@ The LGPD programme: minimisation, legal bases, consent records, data-subject rig
 
 | ID | Rule |
 |---|---|
-| BR-004-05 | Processing basis is documented per data category: **contract execution** (Art. 7, V) for investment data required to deliver the service; **consent** (Art. 7, I) for optional email reminders and any future analytics. |
+| BR-004-05 | Processing basis is documented per data category: **contract execution** (Art. 7, V) for investment data required to deliver the service; **consent** (Art. 7, I) for optional email — reminders, opportunity state changes (SPEC-018) and goal achievement (SPEC-019) — and any future analytics. |
 | BR-004-06 | Consent is granular, opt-in, and separately revocable per purpose. Bundled consent is prohibited. |
 | BR-004-07 | Each consent decision is recorded in `Consent` with purpose, timestamp and the **policy version in force at that moment**. |
 | BR-004-08 | Revoking optional consent never degrades core functionality. |

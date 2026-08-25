@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F4](PRD#f4--wallets) (FR-4.6–4.27), DM-2 |
 | **Depends on** | SPEC-006 (ledger), SPEC-007 (positions) |
-| **Required by** | SPEC-011 and all report specs |
+| **Required by** | SPEC-011 and all report specs, SPEC-017, SPEC-019 |
 | **Milestone** | M3 |
 
 # Description
@@ -25,7 +25,7 @@ Two design rules shape the whole feature.
 | ID | Rule |
 |---|---|
 | BR-010-01 | A user can create, rename, describe, colour and delete wallets. |
-| BR-010-02 | A wallet may record a stated goal. Descriptive in v1; not used in any calculation. |
+| BR-010-02 | A wallet may record a stated goal. Descriptive through M6; **amended by [SPEC-019](SPEC-019-Wallet-Goals) at M7**, where a wallet goal becomes a measured amount and this text becomes the goal’s name (SPEC-019 DL-019-06). |
 | BR-010-03 | Assigning an asset to a wallet allocates **the entire held quantity by default**. The user confirms with one click, not by typing a number. |
 | BR-010-04 | Allocation is nonetheless stored **by quantity**, so a position can be split deliberately: 100 ITSA4 as 60 Retirement / 40 Trading. Splitting is always an explicit action. |
 | BR-010-05 | Total allocated quantity per `(user, asset)` may never exceed the quantity held, enforced at write time (DM-2). |

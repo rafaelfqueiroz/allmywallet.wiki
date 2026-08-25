@@ -5,6 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F5.3](PRD#f53-earnings) (FR-5.14–5.20) |
 | **Depends on** | SPEC-006 (ledger), SPEC-011 |
+| **Required by** | SPEC-019 |
 | **Milestone** | M5 |
 
 # Description

@@ -53,7 +53,7 @@ It also carries the one place the product comes closest to opinion: a concentrat
 
 # Out of Scope
 
-- Target allocation, rebalancing suggestions or drift alerts against a target (PRD Q6) — would cross into advice.
+- Target allocation and drift against a target — **moved to [SPEC-017](SPEC-017-Wallet-Balancing) at M7**, which answers [PRD Q6](PRD#open-questions). Rebalancing *suggestions* remain out of scope everywhere: SPEC-017 supplies arithmetic against targets the user set and never a recommendation. BR-015-06 stands unchanged.
 - Risk metrics: correlation, diversification scores, beta.
 - Fundamental data beyond sector: P/E, dividend yield history, market cap.
 - Geographic or currency exposure breakdown, including look-through for BDRs.
@@ -68,7 +68,7 @@ It also carries the one place the product comes closest to opinion: a concentrat
 |---|---|---|---|
 | DL-015-01 | **One report driven by SPEC-011's grouping, not several composition reports.** | Separate reports for asset class, sector, wallet | The underlying computation is identical and only the grouping key changes. Separate reports would drift apart and multiply the surface where totals can stop reconciling. |
 | DL-015-02 | **Shares computed on market value, not cost.** | Share of invested capital | Composition answers "what is my money exposed to *now*". A position that tripled represents three times the exposure it did at purchase, and a cost-based share would understate exactly the concentration the user needs to see. |
-| DL-015-03 | **Concentration flag is informational, with a user-configurable threshold.** | No flag; a fixed threshold; actionable rebalancing advice | A flag is genuinely useful — concentration builds silently as winners run. Advice would make the product an unlicensed advisor (PRD risk R7). A user-set threshold makes it a tool the user configures rather than a judgement the product imposes. |
+| DL-015-03 | **Concentration flag is informational, with a user-configurable threshold.** | No flag; a fixed threshold; actionable rebalancing advice | A flag is genuinely useful — concentration builds silently as winners run. Advice would make the product an unlicensed advisor (PRD risk R7). A user-set threshold makes it a tool the user configures rather than a judgement the product imposes. **Superseded in part by [SPEC-017](SPEC-017-Wallet-Balancing) (M7)**, which permits user-set targets: the advice risk is mitigated by requiring every threshold to originate with the user, rather than by omitting the feature. The concentration flag itself remains informational and unchanged. |
 | DL-015-04 | **"Not classified" for missing sector rather than exclusion.** | Drop holdings with no sector from the sector view | Fixed income has no sector, and it can be a large share of a Brazilian portfolio. Dropping it would make the sector view disagree with every other view of the same scope, with no visible explanation. |
 | DL-015-05 | **Wallet scope shows allocated quantities, not full positions.** | Show the full position when any part is allocated | Showing the full position would make wallet composition wrong for every split holding and would double-count across wallets — a 60/40 split would appear as 100% in both. |
 | DL-015-06 | **Cross-report equality with Portfolio Value asserted.** | Independent computation per report | Consistent with SPEC-013 DL-013-06 and SPEC-014 DL-014-07. Two reports disagreeing about the portfolio total is the most trust-destroying defect available, and an automated assertion catches it in CI. |

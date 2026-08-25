@@ -53,6 +53,10 @@ This spec is **blocking for SPEC-008**, not merely useful to it: FR-6.15 require
 | `retention.audit_months` | 12 | Deployment | FR-8.17 |
 | `retention.deletion_window_days` | 30 | Deployment | FR-8.12 |
 | `features.ingestion_adapters` | off | Deployment (flag) | FR-4.5 |
+| `wallets.drift_tolerance_pp` | 5 | User | FR-7.15 |
+| `notifications.email_enabled` | off (opt-in) | User | FR-9.25 |
+| `notifications.opportunity_cooldown_hours` | 24 | User | FR-9.22 |
+| `notifications.quiet_hours` | 20:00–08:00 | Deployment / user | FR-9.27 |
 
 # Acceptance Criteria
 

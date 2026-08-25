@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F5.0](PRD#f50-scope-grouping-and-period--applies-to-every-report) (FR-5.25–5.35) |
 | **Depends on** | SPEC-009 (snapshots), SPEC-010 (wallets) |
-| **Required by** | SPEC-012, SPEC-013, SPEC-014, SPEC-015 |
+| **Required by** | SPEC-012, SPEC-013, SPEC-014, SPEC-015, SPEC-017 |
 | **Milestone** | M5 |
 
 # Description

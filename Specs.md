@@ -1,6 +1,6 @@
 # AllMyWallet — Specification Index
 
-Sixteen specs decomposing [the PRD](PRD) into implementable units. Each follows the same template: **Description → Business rules → Acceptance Criteria → Out of Scope → Decision Logs.**
+Nineteen specs decomposing [the PRD](PRD) into implementable units. Each follows the same template: **Description → Business rules → Acceptance Criteria → Out of Scope → Decision Logs.**
 
 Business rules are numbered `BR-<spec>-<n>` and trace back to PRD requirement IDs. Decisions are numbered `DL-<spec>-<n>`.
 
@@ -26,6 +26,9 @@ Business rules are numbered `BR-<spec>-<n>` and trace back to PRD requirement ID
 | 014 | [Earnings Report](SPEC-014-Earnings-Report) | M5 | 006, 011 |
 | 015 | [Composition Report](SPEC-015-Composition-Report) | M5 | 009, 011 |
 | 016 | [Platform: Performance, Availability & Accessibility](SPEC-016-Platform-Performance-Accessibility) | M0 → continuous | 002 |
+| 017 | [Wallet Balancing](SPEC-017-Wallet-Balancing) | M7 | 002, 009, 010, 011 |
+| 018 | [Buy/Sell Opportunity](SPEC-018-Buy-Sell-Opportunity) | M7 | 002, 004, 007, 008 |
+| 019 | [Wallet Goals](SPEC-019-Wallet-Goals) | M7 | 009, 010, 013, 014 |
 
 ## Build order
 
@@ -46,6 +49,10 @@ M5   011 Framework ── 012 Performance
                    └── 015 Composition
 M6   004 LGPD (remainder)
 
+M7   017 Balancing ── needs 009 valuation + 010 wallets
+     018 Opportunity ── needs 008 quotes + 004 consent
+     019 Goals ── needs 013 portfolio value + 014 earnings
+
      016 Platform qualities ── budgets set in M0, enforced continuously
 ```
 
@@ -55,7 +62,7 @@ These are asserted in more than one spec because they are the checks most likely
 
 1. **Rebuild equals incremental.** Positions and valuation snapshots recomputed from the ledger must exactly match the incrementally-maintained state — SPEC-006, SPEC-007, SPEC-009.
 2. **Totals are invariant across groupings.** Switching a report's grouping must never change a total — SPEC-011, and every report spec.
-3. **Reports agree with each other.** Composition's total = Portfolio Value's endpoint; Earnings' total = Portfolio Value's earnings driver — SPEC-013, SPEC-014, SPEC-015.
+3. **Reports agree with each other.** Composition's total = Portfolio Value's endpoint; Earnings' total = Portfolio Value's earnings driver — SPEC-013, SPEC-014, SPEC-015. From M7 this extends to goals: a current-value growth goal must equal Portfolio Value for the same wallet and date, and a year's goal income must equal the Earnings report's total for that wallet and year — SPEC-019.
 
 ## Two ordering constraints worth respecting
 
