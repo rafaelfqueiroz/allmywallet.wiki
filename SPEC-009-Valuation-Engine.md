@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [§6.5](PRD#65-fixed-income-valuation), [§6.7](PRD#67-currency), CR-1, FR-6.14, DM-4 |
 | **Depends on** | SPEC-007 (positions), SPEC-008 (prices & index series) |
-| **Required by** | SPEC-012, SPEC-013, SPEC-015, SPEC-017, SPEC-019 |
+| **Required by** | SPEC-012, SPEC-013, SPEC-015, SPEC-017, SPEC-019, SPEC-020 |
 | **Milestone** | M4 |
 
 # Description

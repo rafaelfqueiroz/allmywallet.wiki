@@ -25,3 +25,4 @@
 - [SPEC-017](SPEC-017-Wallet-Balancing)
 - [SPEC-018](SPEC-018-Buy-Sell-Opportunity)
 - [SPEC-019](SPEC-019-Wallet-Goals)
+- [SPEC-020](SPEC-020-User-Onboarding)

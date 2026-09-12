@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F4](PRD#f4--wallets) (FR-4.6–4.27), DM-2 |
 | **Depends on** | SPEC-006 (ledger), SPEC-007 (positions) |
-| **Required by** | SPEC-011 and all report specs, SPEC-017, SPEC-019 |
+| **Required by** | SPEC-011 and all report specs, SPEC-017, SPEC-019, SPEC-020 |
 | **Milestone** | M3 |
 
 # Description

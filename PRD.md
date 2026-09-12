@@ -189,6 +189,8 @@ This is the feature the product lives or dies on. It must be forgiving of user e
 
 #### F2.1 Guided onboarding
 
+> **Owned by [F10](#f10--user-onboarding) and [SPEC-020](Specs) from M8.** These three requirements keep their IDs but are no longer SPEC-005's. FR-2.1's screenshots were replaced by project-authored diagrams carrying a verification stamp — see SPEC-020 DL-020-06.
+
 | ID | Requirement |
 |---|---|
 | FR-2.1 | First-run flow explains, with screenshots, how to export the three files from investidor.b3.com.br: **Movimentação**, **Negociação**, and **Posição**. |
@@ -688,6 +690,70 @@ Two kinds, matching the two questions a purpose-driven wallet raises. A **growth
 
 ---
 
+### F10 — User onboarding
+
+Everything the product does depends on one step the user performs by hand: exporting three files from B3 and uploading them. [R1](#risks) rates that friction **High/High** and names guided onboarding as its mitigation; the success metric is **>70% of signups reaching a first successful import**. A user who does not clear that step never sees anything this product was built for.
+
+F10 owns the **sequence, the gating, the progress model and the empty states**. The mechanics of each step stay with the feature that owns them — F2 for parsing and preview, §6.5 for fixed-income contracts, F4 for wallets. Detailed in [SPEC-020](Specs).
+
+**F2.1's requirements (FR-2.1–2.3) are now owned here**, and by SPEC-020 rather than SPEC-005. They keep their IDs, because IDs are stable identifiers rather than a reading order.
+
+Two things it deliberately does not do. It **stores almost nothing** — every step's completion is a query against data that already exists, for the same reason positions derive from the ledger. And it **ships no screenshots of investidor.b3.com.br**: R2 establishes that B3 changes things, and the redesign that breaks a parser silently invalidates a screenshot, which then walks the user confidently to a control that moved.
+
+#### F10.1 What the flow covers
+
+| ID | Requirement |
+|---|---|
+| FR-11.1 | Onboarding covers first sign-in through to a dashboard showing a real portfolio, owning sequence, gating, progress and empty states. |
+| FR-11.2 | The guided sequence is: export the three extracts → upload → review the staged preview → commit. |
+| FR-11.3 | Onboarding is **complete at the first successfully committed import**. Nothing else gates completion. |
+| FR-11.4 | Creating a first wallet is offered after the import and is **never** a gate. |
+| FR-11.5 | Onboarding collects **no personal data**. FR-1.5's limit stands: nothing beyond what Google supplies. There is no registration to complete. |
+
+#### F10.2 Progress is derived
+
+| ID | Requirement |
+|---|---|
+| FR-11.6 | Step completion is **derived by query** — committed imports, fixed-income contracts missing a rate, unclassified movement types, wallets. No progress table exists. |
+| FR-11.7 | Derived state **follows reality and is never latched**: deleting the only import returns onboarding to incomplete and the dashboard to its empty state. |
+| FR-11.8 | The **only** persisted onboarding field is a nullable dismissal timestamp on the user — the one fact that is not a query. |
+
+#### F10.3 Skipping and re-entry
+
+| ID | Requirement |
+|---|---|
+| FR-11.9 | The guide is **dismissible at any step**; the user is never trapped in a wizard. |
+| FR-11.10 | Dismissal hides the guide and **marks no step complete**. |
+| FR-11.11 | The guide is reopenable at any time from a help entry point, which clears the dismissal. |
+| FR-11.12 | A user who dismissed the guide and still has no import **continues to see the dashboard empty state**. |
+
+#### F10.4 Required gates
+
+| ID | Requirement |
+|---|---|
+| FR-11.13 | Unmet data-quality gates surface in the **existing "Needs attention" queue** (FR-4.21). No second queue and no dedicated onboarding panel. |
+| FR-11.14 | The gates are: fixed-income contracts whose contracted rate could not be read, unclassified movement types, and purchases awaiting allocation. |
+| FR-11.15 | Gates are **not part of onboarding completion**. They persist while the data is incomplete, which may be indefinitely, and that is not a failed onboarding. |
+| FR-11.16 | Each gate states **what is wrong, what it prevents, and links to the one screen that resolves it**. A missing fixed-income rate names its consequence: that contract cannot be valued, so portfolio value is understated until it is supplied. |
+
+#### F10.5 Export guidance
+
+| ID | Requirement |
+|---|---|
+| FR-11.17 | Guidance uses **diagrams authored by this project**. Screenshots of investidor.b3.com.br are prohibited — no third-party interface enters the repository. |
+| FR-11.18 | Each diagram set carries a **"verified against B3 as of `<date>`"** stamp visible to the user, so staleness is visible rather than silent. |
+| FR-11.19 | The stamp is **re-verified whenever a B3 parser changes** — a parser change is evidence B3 has moved. |
+| FR-11.20 | The guide states that only the three B3 extracts are accepted and that assets outside B3 custody need manual entry (F3), never implying completeness §4 cannot deliver. |
+
+#### F10.6 Empty states
+
+| ID | Requirement |
+|---|---|
+| FR-11.21 | Before the first import the dashboard shows an explicit **onboarding empty state, not zeros** — a portfolio shown as R$ 0,00 is a false claim. |
+| FR-11.22 | **No screen fabricates sample or demo data.** A first-run user never sees numbers that are not theirs. |
+
+---
+
 ## 6. Calculation rules
 
 These are product decisions, not implementation details. Each one changes what the user sees, and reasonable people choose differently — so each is stated with its rationale.
@@ -1003,6 +1069,7 @@ The clearest live example is the quote cadence: FR-6.15 already requires the sys
 | **M5 — Reports** | Performance, Portfolio Value, Earnings, Composition, with the shared scope/grouping/period controls (F5.0) | All four agree with each other; TWR/XIRR validated against worked examples |
 | **M6 — LGPD hardening** | Export, deletion, consent records, audit log, retention, privacy policy | Every Art. 18 right exercisable self-service; deletion verified complete |
 | **M7 — Balancing, opportunity & goals** | Wallet target allocations and drift (F7), buy/sell opportunity rules with email notification (F8), wallet growth and earnings goals (F9) | Targets total 100% and drift reconciles; rules evaluate with **zero** added provider requests; goals reconcile to Portfolio Value and to Earnings |
+| **M8 — Onboarding** | Guided first run, derived progress, required gates in the existing "Needs attention" queue, empty states, project-authored export diagrams (F10) | **More than 70% of signups reach a first successful import**; onboarding state reproducible entirely by query, with one persisted column |
 
 M0–M2 constitute the smallest genuinely useful product: consolidated, trustworthy holdings. M4–M5 are what make it worth returning to. **M7 is the first post-launch increment** — nothing before it depends on it, and it is the milestone that answers Q6.
 
@@ -1040,7 +1107,7 @@ M0–M2 constitute the smallest genuinely useful product: consolidated, trustwor
 
 | # | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R1 | **Manual import friction kills retention.** The core UX weakness of the v1 sourcing decision. | High | High | Guided onboarding, reminders, staleness indicators, automatic market-data refresh so value stays fresh between imports; Q1 as the structural fix |
+| R1 | **Manual import friction kills retention.** The core UX weakness of the v1 sourcing decision. | High | High | Guided onboarding **specified as F10 / SPEC-020 and scheduled M8 ahead of further feature work**, with the >70% metric as its exit criterion; reminders, staleness indicators, automatic market-data refresh so value stays fresh between imports; Q1 as the structural fix |
 | R2 | **B3 changes its export format**, breaking parsers. | Medium | High | Structure-based detection (FR-2.5/2.6) rather than fixed positions; unmapped data surfaced not dropped (FR-2.19); fast parser-fix path |
 | R3 | **Calculation disputes.** User's broker shows a different number and trust collapses. | Medium | High | Conventions documented in-product (§6); every figure traceable to transactions (FR-3.4); explain TWR vs XIRR inline (FR-5.7) |
 | R4 | **Fixed-income accrual diverges** from the issuer's actual figure. | Medium | Medium | Values explicitly labelled estimated (CR-1); gross-of-tax stated plainly; reconciliation against the B3 Posição snapshot |

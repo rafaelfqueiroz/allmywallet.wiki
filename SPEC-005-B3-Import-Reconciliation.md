@@ -3,8 +3,9 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **PRD source** | [F2](PRD#f2--b3-import--reconciliation) (FR-2.1–2.26), [§4.3–4.4](PRD#43-freshness-and-staleness-ux) (FR-4.1–4.5) |
+| **PRD source** | [F2](PRD#f2--b3-import--reconciliation) (FR-2.4–2.26), [§4.3–4.4](PRD#43-freshness-and-staleness-ux) (FR-4.1–4.5) |
 | **Depends on** | SPEC-003, SPEC-006 (ledger), SPEC-004 (CPF stripping) |
+| **Required by** | SPEC-020 (onboarding) |
 | **Milestone** | M1 |
 
 # Description
@@ -78,7 +79,7 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 
 # Acceptance Criteria
 
-- [ ] Guided onboarding walks a first-run user through exporting all three files, with screenshots, advising the earliest available date.
+- [ ] An extract can be uploaded on its own or alongside the others, in any order, and reaches the same staged preview. *(The guided first-run flow itself moved to [SPEC-020](SPEC-020-User-Onboarding) at M8, which also replaced FR-2.1’s screenshots with project-authored diagrams — see SPEC-020 DL-020-06.)*
 - [ ] Files upload together or individually, in any order.
 - [ ] A renamed file is still correctly identified by structure.
 - [ ] A file with leading metadata rows and reordered columns parses correctly.

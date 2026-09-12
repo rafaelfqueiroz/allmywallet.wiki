@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F1](PRD#f1--authentication--account) (FR-1.1–1.6), FR-8.23 |
 | **Depends on** | SPEC-003 (tenant model), SPEC-002 (config) |
-| **Required by** | Every other spec |
+| **Required by** | Every other spec, SPEC-020 |
 | **Milestone** | M0 |
 
 # Description
@@ -14,7 +14,7 @@ Sign-in, session handling and account lifecycle for AllMyWallet. Google OAuth 2.
 
 That is a security decision before it is a convenience one — it removes credential storage, password reset flows, and credential-stuffing exposure from the product entirely. It is also the sole identity boundary behind which every tenant-scoped record in the system sits, so this spec is a prerequisite for all others.
 
-First successful sign-in provisions the user's tenant and hands off to the onboarding flow in SPEC-005.
+First successful sign-in provisions the user's tenant and hands off to the onboarding flow in [SPEC-020](SPEC-020-User-Onboarding).
 
 # Business rules
 
