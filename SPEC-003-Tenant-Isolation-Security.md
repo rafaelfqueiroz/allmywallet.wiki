@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [§8.1](PRD#81-tenant-isolation) (FR-8.1–8.5), [§8.3](PRD#83-security) (FR-8.23–8.28), DM-3 |
 | **Depends on** | SPEC-001 (session identity) |
-| **Required by** | Every tenant-scoped spec |
+| **Required by** | Every tenant-scoped spec, SPEC-021 |
 | **Milestone** | M0 |
 
 # Description

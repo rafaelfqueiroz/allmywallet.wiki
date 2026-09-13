@@ -995,7 +995,7 @@ The requirement "user must see only its own investments" is treated as a securit
 | ID | Requirement |
 |---|---|
 | FR-8.33 | 99% monthly availability target. This is not a trading system; brief downtime has no financial consequence. |
-| FR-8.34 | **Weekly** automated database backups, retained 30 days, with restore tested quarterly. Weekly is a deliberate acceptance of up to 7 days' data loss (see SPEC-016 DL-016-08); revisit as the user base grows. |
+| FR-8.34 | **Weekly** automated database backups, retained 30 days, with restore tested quarterly. Weekly is a deliberate acceptance of up to 7 days' data loss (see SPEC-016 DL-016-08); revisit as the user base grows. *For the personal deployment this is superseded by FR-8.64: before every migration and daily on start, to a local encrypted destination (SPEC-021).* |
 | FR-8.35 | Market-data job failures alert operators and mark affected data stale in the UI (FR-6.9). |
 | FR-8.36 | Structured, personal-data-free application logging. |
 
@@ -1055,6 +1055,39 @@ The clearest live example is the quote cadence: FR-6.15 already requires the sys
 | FR-8.49 | **Security and compliance controls are not configurable off.** Tenant isolation (§8.1), CPF stripping (FR-8.7), audit logging and encryption have no "disable" key. Where a compliance value is genuinely a parameter — a retention period — it is configurable within a validated range that cannot be set to something unlawful. |
 | FR-8.50 | Monetary precision and rounding (CR-2–CR-4) are fixed. Configurable precision produces figures that silently disagree between environments. |
 
+
+### 8.8 Personal deployment
+
+The product is not released. It runs on its owner's laptop against their own real assets — avoiding hosting cost and validating every feature on real data. That makes the instance **personal production**, not staging: it holds the only copy of everything B3 does not keep. Detailed, with the full resource inventory, in [SPEC-021](Specs).
+
+| ID | Requirement |
+|---|---|
+| FR-8.51 | The personal instance is **personal production** — one tenant, real data, never disposable, rebuildable or safe to reset. |
+| FR-8.52 | It is the only environment holding real data; development and tests use separate disposable databases. |
+| FR-8.53 | It replaces hosted production. No VPS is provisioned. |
+| FR-8.54 | Resources are split into **mandatory** (Postgres, web, worker, Google OAuth, quote provider, BCB and Tesouro, an email provider, a local backup destination, full-disk encryption, the GHCR image) and **skipped** (VPS, Caddy, TLS, SSH deploy, R2, Sentry, Uptime Kuma, metrics stack), per SPEC-021. |
+| FR-8.55 | The instance serves **exactly one person's data**; admitting anyone else's requires §8.2's obligations in full first. |
+| FR-8.56 | The personal database runs as its own Compose project, on a non-default port, with its own volume. |
+| FR-8.57 | It carries a **database-level marker no `TRUNCATE` can remove**, and every destructive development or test tool refuses to run against a database bearing it. |
+| FR-8.58 | Personal secrets live outside the repository working tree, never in the development `.env`. |
+| FR-8.59 | Every published port binds to **loopback only**. |
+| FR-8.60 | Caddy is not run; `AUTH_URL` is pinned to localhost and no domain is required. The personal definition overrides the hosted Compose file rather than forking it. |
+| FR-8.61 | The runtime image **carries its own migrator**. |
+| FR-8.62 | The image — publicly pullable, and irreversibly so — contains no secret and no personal data, ever. |
+| FR-8.63 | The image is published on every merge to `main` as both `:<sha>` and `:latest`. |
+| FR-8.64 | A backup runs **before every migration and once per day on start**. |
+| FR-8.65 | Backups are `age`-encrypted `pg_dump`s, written to a destination the instance refuses if it shares the Postgres data volume. |
+| FR-8.66 | A configured number of dumps is retained; older ones are pruned only after a new backup succeeds. |
+| FR-8.67 | A failed backup is never silent — logged, reported by health, shown in the app until one succeeds. |
+| FR-8.68 | Restore is drilled quarterly into a disposable instance. For this deployment, local dumps supersede the R2 target. |
+| FR-8.69 | On start, the instance **upgrades automatically** when `:latest` differs from the running image. |
+| FR-8.70 | The upgrade sequence is fixed — backup, pull, gated migration, start, health check — and **no migration runs without a backup from the same upgrade**. |
+| FR-8.71 | A failed migration keeps the current image; a failed health check restarts the last-known-good image; start never blocks on the registry. |
+| FR-8.72 | On worker start, **missed business days are caught up** before schedules resume — closes backfilled from the provider, snapshots and accrual recomputed in date order — within the request budget and a configured day limit; unrecoverable days are marked as gaps, never interpolated. |
+| FR-8.73 | Recovered days never trigger opportunity email. A real transactional email provider replaces the log sender, behind the existing port. |
+| FR-8.74 | Full-disk encryption is a precondition the setup enforces, and raw B3 extracts are kept outside the repository. |
+
+
 ---
 
 ## 9. Milestones
@@ -1070,6 +1103,7 @@ The clearest live example is the quote cadence: FR-6.15 already requires the sys
 | **M6 — LGPD hardening** | Export, deletion, consent records, audit log, retention, privacy policy | Every Art. 18 right exercisable self-service; deletion verified complete |
 | **M7 — Balancing, opportunity & goals** | Wallet target allocations and drift (F7), buy/sell opportunity rules with email notification (F8), wallet growth and earnings goals (F9) | Targets total 100% and drift reconciles; rules evaluate with **zero** added provider requests; goals reconcile to Portfolio Value and to Earnings |
 | **M8 — Onboarding** | Guided first run, derived progress, required gates in the existing "Needs attention" queue, empty states, project-authored export diagrams (F10) | **More than 70% of signups reach a first successful import**; onboarding state reproducible entirely by query, with one persisted column |
+| **M9 — Personal deployment** | Loopback-only personal production on the owner's laptop: isolated database with a refusal guard, migrator in the image, backups before every migration and daily, automatic upgrade on start with rollback, catch-up of missed business days, a real email provider (§8.8) | The real portfolio survives a forced failed migration, a failed backup and a truncating test run against it; three days offline recover with gaps marked; no service is reachable from the network |
 
 M0–M2 constitute the smallest genuinely useful product: consolidated, trustworthy holdings. M4–M5 are what make it worth returning to. **M7 is the first post-launch increment** — nothing before it depends on it, and it is the milestone that answers Q6.
 
@@ -1134,6 +1168,7 @@ Every requirement from the original brief, and where it is met.
 | **Balance a wallet across its assets by proportion** | **F7 (FR-7.1–7.24)** | Equal-weight or manual targets as a share of market value, forced to total 100%; drift shown in percentage points, R$ and share count in both directions. Fixed income excluded and the targeted share stated on screen (FR-7.10). No wording recommends an action (FR-7.19) |
 | **Watch assets for buy/sell opportunities** | **F8 (FR-9.1–9.27)** | User-set lower and upper bounds, each carrying a user-chosen state, so the same threshold expresses averaging down or a stop-loss. Green/yellow/blue with text labels; email on state change with a configurable cooldown. Held assets only, so the quote budget is untouched (FR-9.11) |
 | **Goals for a wallet — growth and earnings** | **F9 (FR-10.1–10.24)** | Growth burn-up against a flat goal line, cumulative and undated; earnings goal charted one calendar year at a time with a year-to-date average. Promotes F4's descriptive wallet goal to a measured one (FR-10.4) |
+| **Run the application locally for personal use instead of releasing it** | **§8.8 (FR-8.51–8.74)** | **Modified framing.** Requested as "local as staging"; specified as *personal production*, because the instance holds the only copy of manual entries, wallets and allocations. Mandatory versus skipped infrastructure enumerated in SPEC-021; no hosting cost; backups local and encrypted |
 | **Organize report data by group — asset type or wallet** | **F5.0 (FR-5.25–5.35)** | Scope and grouping are independent controls shared by all four reports. Grouping options: asset class, wallet, individual asset, sector, institution. Totals are invariant across groupings (FR-5.31) |
 | **Wallet allocation defaults to the full position and auto-increments on purchase** | **F4.1–F4.2 (FR-4.8, FR-4.15–4.20)** | One-click assignment takes the whole position; later buys flow into the same wallet with no user action, reported in the import summary. Auto-increment applies **only** to assets held in a single wallet — a purchase of a split asset is never distributed by inference (FR-4.16) and waits in "Needs attention" |
 | **Prices should reflect intraday movement, not only end-of-day** | **F6.1 (FR-6.1–6.3, FR-6.12, FR-6.15)** | Launches on the most frequent **free** option: ~30-min delayed intraday refresh during the session; official close is authoritative for history. Real-time declined — it needs a licensed B3 distributor agreement with a per-end-user fee |

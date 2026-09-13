@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [§8.7](PRD#87-configurability) (FR-8.41–8.50) |
 | **Depends on** | — |
-| **Required by** | All specs; blocking for SPEC-008 |
+| **Required by** | All specs; blocking for SPEC-008, SPEC-021 |
 | **Milestone** | M0 |
 
 # Description
@@ -57,6 +57,8 @@ This spec is **blocking for SPEC-008**, not merely useful to it: FR-6.15 require
 | `notifications.email_enabled` | off (opt-in) | User | FR-9.25 |
 | `notifications.opportunity_cooldown_hours` | 24 | User | FR-9.22 |
 | `notifications.quiet_hours` | 20:00–08:00 | Deployment / user | FR-9.27 |
+| `backup.retain_count` | 14 | Deployment | FR-8.66 |
+| `personal.catchup_max_days` | 30 | Deployment | FR-8.72 |
 
 # Acceptance Criteria
 

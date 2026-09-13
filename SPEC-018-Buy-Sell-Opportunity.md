@@ -5,7 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [F8](PRD#f8--buysell-opportunity) (FR-9.1–9.27) |
 | **Depends on** | SPEC-002, SPEC-004, SPEC-007, SPEC-008 |
-| **Required by** | — |
+| **Required by** | —, SPEC-021 |
 | **Milestone** | M7 |
 
 # Description

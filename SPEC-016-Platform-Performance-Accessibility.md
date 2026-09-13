@@ -5,6 +5,7 @@
 | **Status** | Draft |
 | **PRD source** | [§8.4](PRD#84-performance) (FR-8.29–8.32), [§8.5](PRD#85-availability--operations) (FR-8.33–8.36), [§8.6](PRD#86-accessibility--localization) (FR-8.37–8.40) |
 | **Depends on** | SPEC-002 |
+| **Required by** | SPEC-021 |
 | **Applies to** | Every user-facing spec |
 | **Milestone** | Budgets set in M0, enforced continuously; verified per milestone |
 
@@ -36,7 +37,7 @@ The performance budgets in particular are load-bearing on architecture decisions
 | ID | Rule |
 |---|---|
 | BR-016-08 | **99% monthly availability** target. This is not a trading system — no order is placed from it, and brief downtime has no financial consequence for the user. |
-| BR-016-09 | **Weekly** automated database backups, retained 30 days, with **restore tested quarterly**. An untested backup is not a backup. *Implementation deferred — [BL-001](https://github.com/rafaelfqueiroz/allmywallet/issues/1); Cloudflare R2 decided, trigger is the first non-test user account.* |
+| BR-016-09 | **Weekly** automated database backups, retained 30 days, with **restore tested quarterly**. An untested backup is not a backup. *Implementation deferred — [BL-001](https://github.com/rafaelfqueiroz/allmywallet/issues/1); Cloudflare R2 decided, trigger is the first non-test user account.* *For the personal deployment, [SPEC-021](SPEC-021-Personal-Deployment) BR-021-16 supersedes the cadence: before every migration and daily on start, to a local encrypted destination.* |
 | BR-016-10 | Backup restore testing must verify that deleted-user data is absent from restored backups (SPEC-004, BR-004-16). |
 | BR-016-11 | Market-data job failures alert operators and mark affected data stale in the UI rather than silently serving an old figure as current (SPEC-008, BR-008-27). |
 | BR-016-12 | Application logging is structured and **contains no personal data** (SPEC-004, BR-004-04). |

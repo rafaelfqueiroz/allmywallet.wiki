@@ -26,3 +26,4 @@
 - [SPEC-018](SPEC-018-Buy-Sell-Opportunity)
 - [SPEC-019](SPEC-019-Wallet-Goals)
 - [SPEC-020](SPEC-020-User-Onboarding)
+- [SPEC-021](SPEC-021-Personal-Deployment)

@@ -1,6 +1,6 @@
 # AllMyWallet — Specification Index
 
-Twenty specs decomposing [the PRD](PRD) into implementable units. Each follows the same template: **Description → Business rules → Acceptance Criteria → Out of Scope → Decision Logs.**
+Twenty-one specs decomposing [the PRD](PRD) into implementable units. Each follows the same template: **Description → Business rules → Acceptance Criteria → Out of Scope → Decision Logs.**
 
 Business rules are numbered `BR-<spec>-<n>` and trace back to PRD requirement IDs. Decisions are numbered `DL-<spec>-<n>`.
 
@@ -30,6 +30,7 @@ Business rules are numbered `BR-<spec>-<n>` and trace back to PRD requirement ID
 | 018 | [Buy/Sell Opportunity](SPEC-018-Buy-Sell-Opportunity) | M7 | 002, 004, 007, 008 |
 | 019 | [Wallet Goals](SPEC-019-Wallet-Goals) | M7 | 009, 010, 013, 014 |
 | 020 | [User Onboarding](SPEC-020-User-Onboarding) | M8 | 001, 005, 009, 010 |
+| 021 | [Personal Deployment](SPEC-021-Personal-Deployment) | M9 | 002, 003, 008, 009, 016, 018 |
 
 ## Build order
 
@@ -56,6 +57,8 @@ M7   017 Balancing ── needs 009 valuation + 010 wallets
 
 M8   020 Onboarding ── extracted from 005; needs 001, 005, 009, 010
                        taken ahead of further features (PRD R1)
+
+M9   021 Personal deployment ── loopback personal production; needs 002, 003, 008, 009, 016, 018
 
      016 Platform qualities ── budgets set in M0, enforced continuously
 ```
