@@ -55,9 +55,9 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 
 | ID | Rule |
 |---|---|
-| BR-005-18 | B3 `Movimentação` types map to internal transaction types through an explicit, **versioned** mapping table. |
-| BR-005-19 | An unrecognised movement type is **never silently dropped**. It is imported with status `unclassified`, excluded from all calculations, and surfaced in the "Needs attention" queue. |
-| BR-005-20 | The user can manually classify an `unclassified` row, bringing it into calculations. |
+| BR-005-18 | B3 `Movimentação` types map to internal transaction types through an explicit, **versioned** mapping table. Version 3 maps `APLICAÇÃO` → buy, `Resgate` and `RESGATE ANTECIPADO/` → sell, and `Restituição de Capital` → amortisation. *(Amended 2026-09-14, #110.)* |
+| BR-005-19 | An unrecognised movement type is **never silently dropped**. It is imported with status `unclassified`, excluded from all calculations, and surfaced in the "Needs attention" queue. A row that **mirrors a record another extract owns** (`Transferência - Liquidação`, `Dividendo - Transferido`, `Juros Sobre Capital Próprio - Transferido`) is instead classified `ignored`: stored and visible on the batch, never written to the ledger, not in "Needs attention", and still classifiable by hand under BR-005-20. *(Amended 2026-09-14, #110 — see DL-005-09.)* |
+| BR-005-20 | The user can manually classify an `unclassified` or `ignored` row, bringing it into calculations. |
 | BR-005-21 | Unmapped type strings are logged (the type string only, no values) so the mapping table can be extended. |
 
 ## Reconciliation
@@ -93,6 +93,7 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 - [ ] **Importing full history, then re-importing an overlapping range, yields identical positions and zero duplicates.**
 - [ ] Two genuine identical same-day trades both import; re-importing that file adds neither again.
 - [ ] An unknown movement type imports as `unclassified`, is excluded from calculations, and appears in "Needs attention".
+- [ ] A settlement mirror (`Transferência - Liquidação`) imports as `ignored`, writes no ledger row, stays out of "Needs attention", is listed on its batch, and can be classified by hand. *(Added 2026-09-14, #110.)*
 - [ ] Classifying an unclassified row brings it into calculations and triggers recalculation.
 - [ ] Reconciliation against a same-date Posição snapshot reports zero discrepancies for a correctly imported portfolio.
 - [ ] An induced discrepancy is reported per asset with a plausible cause.
@@ -123,3 +124,4 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 | DL-005-06 | **Discrepancies resolved by adjustment transaction, never by editing history.** | Overwrite computed positions with B3's figures | Overwriting destroys the audit trail and violates the PRD's "every number is explainable" principle. An adjustment row is visible, dated, reversible, and explains itself in the transaction list. |
 | DL-005-07 | **Source file deleted after commit or cancel.** | Retain for support and re-processing | Retention would ease debugging, but the file is the only place a raw CPF exists (SPEC-004 DL-004-04). Parsed rows carry everything needed. |
 | DL-005-08 | **Posição's contracted rate is typed by the user, and its reference date is confirmed by the user.** *(2026-09-14, [#108](https://github.com/rafaelfqueiroz/allmywallet/issues/108).)* | Parse the rate (impossible — no such column); read the date from the filename; use the upload date | The first real Posição export has no `Categoria`, no reference date and no contracted rate on any tab. The rules had been written against an invented layout. Reading the filename contradicts DL-005-03. The upload date silently mis-reconciles an export that is older than the upload. A date the user confirms costs one field, and the user already knows the rate from the broker statement. |
+| DL-005-09 | **Rows mirroring another extract's record are `ignored`, not `unclassified`.** *(2026-09-14, [#110](https://github.com/rafaelfqueiroz/allmywallet/issues/110).)* | Leave them `unclassified`; drop them; map settlements to trades | The first real Movimentação had 684 settlement and broker-transfer mirrors among 1,214 unclassified rows. In Needs attention they bury the rows that do need a decision, and classifying them as trades doubles what Negociação already imports (BR-005-01). Dropping them breaks BR-005-19. `ignored` keeps them stored and visible and classifiable by a Movimentação-only user. |
