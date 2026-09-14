@@ -22,12 +22,13 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 
 | ID | Rule |
 |---|---|
-| BR-005-01 | Three extracts are supported, each with a distinct role: **Movimentação** (richest source — earnings, splits, subscriptions, transfers, amortisations), **Negociação** (authoritative trade record with tradeable ticker), **Posição** (point-in-time snapshot; the **only** source of contracted rates for CDB/LCI/LCA). |
+| BR-005-01 | Three extracts are supported, each with a distinct role: **Movimentação** (richest source — earnings, splits, subscriptions, transfers, amortisations), **Negociação** (authoritative trade record with tradeable ticker), **Posição** (point-in-time snapshot of holdings, one tab per asset class; the source of indexer, issue date and maturity for CDB/LCI/LCA — see BR-005-06). |
 | BR-005-02 | Accepts `.xlsx` and `.xls` up to the configured size cap (default 10 MB). |
 | BR-005-03 | The extract type is identified from **file structure, not filename** — users rename files. |
 | BR-005-04 | Column detection tolerates leading metadata rows and minor header variations, and does not depend on column order. |
 | BR-005-05 | An unidentifiable or unparseable file produces a specific, actionable error naming what was expected. Generic failure messages are a defect. |
-| BR-005-06 | The Posição fixed-income tab is parsed for indexer, contracted rate, issue date and maturity, creating or updating a `FixedIncomeContract`. |
+| BR-005-06 | The Posição `Renda Fixa` tab is parsed for indexer, issue date and maturity, creating or updating a `FixedIncomeContract`. B3's export carries **no contracted rate**, so the rate is **typed by the user** (from the broker statement) and the contract is valued at cost and flagged until then (SPEC-009 BR-009-13). A later Posição never erases a rate already typed. *(Amended 2026-09-14, [#108](https://github.com/rafaelfqueiroz/allmywallet/issues/108) — see DL-005-08.)* |
+| BR-005-06a | A Posição row's **asset class comes from its tab**: `Acoes` → stock, `Fundo de Investimento` → FII, `BDR` → BDR, `ETF` → ETF, `Tesouro Direto` → Tesouro Direto, and on `Renda Fixa` the `Produto` prefix (`CDB`/`LCI`/`LCA`). The tab is part of the file's structure, not its name, so BR-005-03 holds. A row on an unknown tab, or a `Renda Fixa` product that is none of the three, is not imported rather than guessed. *(Added 2026-09-14, #108.)* |
 | BR-005-07 | **CPF is stripped at parse time and never persisted** (SPEC-004, BR-004-02). |
 | BR-005-08 | No parsing or file-format logic exists outside an ingestion adapter. Everything downstream consumes only the normalized record. |
 
@@ -63,7 +64,7 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 
 | ID | Rule |
 |---|---|
-| BR-005-22 | Committing a batch containing a Posição file triggers comparison of computed positions against the B3 snapshot as of that date. |
+| BR-005-22 | Committing a batch containing a Posição file triggers comparison of computed positions against the B3 snapshot as of that date. The export states no reference date, so **the user confirms it on the preview** (defaulting to today, never in the future) and a Posição batch does not commit without it. *(Amended 2026-09-14, #108 — see DL-005-08.)* |
 | BR-005-23 | The report lists per asset: computed quantity, B3 quantity, difference. |
 | BR-005-24 | Discrepancies are explained by likely cause where determinable: missing history before the import range, unclassified rows affecting that asset, an uncaptured corporate event. |
 | BR-005-25 | Accepting the B3 figure creates a dated, clearly-labelled **adjustment transaction**. History is never silently overwritten. |
@@ -84,7 +85,7 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 - [ ] A renamed file is still correctly identified by structure.
 - [ ] A file with leading metadata rows and reordered columns parses correctly.
 - [ ] An unparseable file yields an error naming the expected structure, not a generic failure.
-- [ ] Contracted rate, indexer, issue date and maturity are extracted from the Posição fixed-income tab into `FixedIncomeContract`.
+- [ ] Indexer, issue date and maturity are extracted from the Posição `Renda Fixa` tab into `FixedIncomeContract`, and the contracted rate the user types is kept across later Posição imports. *(Amended 2026-09-14, #108.)*
 - [ ] No CPF exists anywhere after importing a real extract (joint with SPEC-004).
 - [ ] The preview shows accurate counts and no ledger row exists until commit.
 - [ ] Cancelling leaves the ledger unchanged and removes staged rows and the source file.
@@ -121,3 +122,4 @@ All custody ingestion passes through a single **ingestion port** accepting norma
 | DL-005-05 | **Unmapped types imported as `unclassified` rather than dropped or guessed.** | Drop them; map to a best-guess type | Dropping loses data silently and breaks reconciliation with no explanation. Guessing corrupts calculations invisibly. Surfacing keeps the ledger honest and turns an unknown into a visible, resolvable item — and feeds the mapping table. |
 | DL-005-06 | **Discrepancies resolved by adjustment transaction, never by editing history.** | Overwrite computed positions with B3's figures | Overwriting destroys the audit trail and violates the PRD's "every number is explainable" principle. An adjustment row is visible, dated, reversible, and explains itself in the transaction list. |
 | DL-005-07 | **Source file deleted after commit or cancel.** | Retain for support and re-processing | Retention would ease debugging, but the file is the only place a raw CPF exists (SPEC-004 DL-004-04). Parsed rows carry everything needed. |
+| DL-005-08 | **Posição's contracted rate is typed by the user, and its reference date is confirmed by the user.** *(2026-09-14, [#108](https://github.com/rafaelfqueiroz/allmywallet/issues/108).)* | Parse the rate (impossible — no such column); read the date from the filename; use the upload date | The first real Posição export has no `Categoria`, no reference date and no contracted rate on any tab. The rules had been written against an invented layout. Reading the filename contradicts DL-005-03. The upload date silently mis-reconciles an export that is older than the upload. A date the user confirms costs one field, and the user already knows the rate from the broker statement. |
