@@ -77,6 +77,12 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 | BR-008-27 | Failures retry with backoff; persistent failure alerts operators and marks the data stale in the UI. |
 | BR-008-28 | A user can manually refresh their portfolio's valuation, rate-limited. **Outside session hours this recomputes from stored quotes with no provider call**, and says so rather than appearing to do nothing. |
 
+## Corporate event factors
+
+| ID | Rule |
+|---|---|
+| BR-008-29 | B3's **published share-ratio factor** for a split (*desdobramento*), reverse split (*grupamento*) or bonus (*bonificação*) is read from B3's public listed-companies data — no key, no credential, no user data sent — by issuer and event date, persisted and shared across tenants like quotes (BR-008-25). It is used **only to confirm** a ratio derived from custody data (SPEC-007 BR-007-04a); it never creates, moves or classifies a transaction. A missing or unreachable factor leaves the event unconfirmed rather than guessed. Factor semantics differ by event type (a multiplier for grupamento, a percentage added for desdobramento and bonificação) and are normalised in the adapter. *(Amended 2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113) — see DL-008-11.)* |
+
 ### Budget reference
 
 | Cadence | Calls/asset/day | Calls/asset/month | Distinct held assets supported |
@@ -108,6 +114,7 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 - [ ] Manual refresh outside session hours makes no provider call and explains why.
 - [ ] Swapping the provider in config changes the delay tier without touching valuation code.
 - [ ] Tesouro Transparente and BCB SGS series (12, 433, 11) load daily and backfill history.
+- [ ] A published split, grupamento or bonificação factor is fetched without credentials, persisted once for all tenants, normalised to a ratio, and never creates or alters a transaction; an unreachable source leaves the event unconfirmed.
 
 # Out of Scope
 
@@ -117,7 +124,7 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 - Fixed income accrual and valuation (SPEC-009).
 - Sector and fundamental data beyond what Composition needs (PRD Q5).
 - Forward-looking dividend calendars — the free tier excludes dividend data (PRD Q8).
-- Corporate event sourcing — events arrive via B3 extracts (SPEC-005).
+- Corporate event sourcing — events arrive via B3 extracts (SPEC-005). The published factor that confirms a derived ratio (BR-008-29) is reference data, not an event source.
 - Historical backfill beyond what the provider's tier offers.
 
 # Decision Logs
@@ -134,3 +141,4 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 | DL-008-08 | **Post-close official price captured despite the market-hours rule.** | Use the last intraday quote as the close | A 30-minute-delayed final quote is not the official close, and every historical return computed from it would be permanently and invisibly wrong. Worth 21 calls/asset/month. |
 | DL-008-09 | **Degrade cadence automatically rather than exhaust the quota.** | Alert only and let it run out; hard-fail | An exhausted quota means a dead dashboard mid-month for every user. Lengthening the interval keeps the product working, visibly degraded, and turns a hard outage into a business signal. |
 | DL-008-10 | **Quotes shared across tenants, exempt from RLS.** | Per-tenant quote storage | Quotes are not personal data. Sharing means the ceiling counts distinct assets rather than users — forty users holding overlapping blue chips cost the same as one. This is what makes the free tier survivable. Exemption is declared and reviewed (SPEC-003, BR-003-06). |
+| DL-008-11 | **B3's public corporate-event factors confirm derived split ratios.** *(2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113).)* | Derive ratios from custody data alone; a paid corporate-events API; manual ratio entry only | B3's Movimentação states the quantity after or added by the event, never the ratio, and deriving it silently fails when earlier history is incomplete. B3's listed-companies data states the factor publicly, at no cost and without credentials, so it fits PRD §4's automatic half and SPEC-003 BR-003-08. Confirmation-only keeps the extract the single source of custody truth. |

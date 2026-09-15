@@ -146,6 +146,7 @@ Sources for the automatic half:
 | Tesouro Direto prices & rates | Tesouro Transparente daily CSV | Official, public, no key required |
 | CDI, IPCA, Selic | BCB SGS API (series 12, 433, 11) | Official, public, no key required |
 | IBOV | Market data API | Same provider as quotes |
+| Split, grupamento and bonificação factors | B3 listed-companies public data | Official, public, no key required. Confirms a split ratio derived from the extract; never a source of custody data (SPEC-008 BR-008-29, #113) |
 
 ### 4.3 Freshness and staleness UX
 

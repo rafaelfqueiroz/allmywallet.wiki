@@ -26,7 +26,10 @@ Nothing here is configurable (SPEC-002, DL-002-03): a runtime toggle between ave
 | BR-007-02 | **Buy:** `new average = (existing qty × existing average + purchase qty × purchase price + fees) ÷ total qty`. Fees increase cost basis. |
 | BR-007-03 | **Sell:** quantity decreases; **average cost is unchanged**. Sales never alter cost basis. |
 | BR-007-04 | **Split / grupamento:** quantity adjusts by the ratio; total cost unchanged; average cost adjusts inversely. |
+| BR-007-04a | **Where the ratio comes from.** A B3 `Desdobro` row states the shares added and a `Grupamento` row the resulting quantity, never a ratio. The ratio is **derived** from the position immediately before the event in replay order and the quantity B3 states, and is applied only when it **agrees with B3's published factor** for the issuer and date (SPEC-008 BR-008-29). A derivation that disagrees, or has no factor to check against, is not applied: the row stays `unclassified` with both figures shown. *(Amended 2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113) — see DL-007-08.)* |
+| BR-007-04b | **Fraction left by a split or grupamento:** the fractional quantity B3 removes (`Fração em Ativos`) and sells at auction (`Leilão de Fração`) is a **sale** at the auction value — quantity decreases, average cost unchanged (BR-007-03), realized gain per BR-007-09. *(Amended 2026-09-15, #113 — see DL-007-09.)* |
 | BR-007-05 | **Bonificação:** quantity increases; total cost increases by the value B3 attributes to the bonus shares, or zero where none is attributed; average recomputed. |
+| BR-007-05a | **Fraction left by a bonificação:** the fractional quantity B3 removes leaves the position with **total cost unchanged** (average recomputed on the remaining quantity) and **no realized gain**; the auction cash is a provento of type *leilão de frações* (SPEC-014 BR-014-01). *(Amended 2026-09-15, #113 — see DL-007-09.)* |
 | BR-007-06 | **Subscription:** treated as a buy at the subscription price. |
 | BR-007-07 | **Position fully closed then reopened:** average cost resets — a new lot begins. Residual cost from the closed lot must not carry over. |
 | BR-007-08 | Positions are tracked per `(user, asset, institution)`, and aggregated across institutions for portfolio-level views. |
@@ -58,6 +61,9 @@ Nothing here is configurable (SPEC-002, DL-002-03): a runtime toggle between ave
 - [ ] A grupamento (reverse split) does the inverse.
 - [ ] A bonificação with attributed value increases quantity and total cost, and recomputes average correctly.
 - [ ] A bonificação with zero attributed value increases quantity and reduces average cost proportionally.
+- [ ] A split or grupamento ratio is derived from the position before the event and B3's stated quantity, applied only when it matches B3's factor; a mismatch or a missing factor leaves the row `unclassified` with both figures shown.
+- [ ] A fraction removed after a split or grupamento is a sale at the auction value: average unchanged, realized gain recorded.
+- [ ] A fraction removed after a bonificação leaves total cost unchanged, records no realized gain, and its auction cash is a *leilão de frações* provento.
 - [ ] A subscription is treated as a buy at the subscription price.
 - [ ] Selling to zero then rebuying resets average cost — no residual carries over.
 - [ ] Realized gain on a partial sale uses the average cost at sale date and is not restated by a later purchase.
@@ -77,7 +83,7 @@ Nothing here is configurable (SPEC-002, DL-002-03): a runtime toggle between ave
 - Day-trade separation for tax purposes.
 - FIFO or specific-lot identification.
 - Currency conversion.
-- Corporate event data sourcing — events arrive via SPEC-005 or manual entry.
+- Corporate event data sourcing — events arrive via SPEC-005 or manual entry. The published split factor used to confirm a derived ratio (BR-007-04a) is served by SPEC-008.
 
 # Decision Logs
 
@@ -90,3 +96,5 @@ Nothing here is configurable (SPEC-002, DL-002-03): a runtime toggle between ave
 | DL-007-05 | **Not configurable** (reinforces SPEC-002 DL-002-03). | Let users choose their convention | Two users' reports would become incomparable and a single user's history unreproducible — flip the setting and last year's realized gain changes. A change here is a versioned product decision with a migration. |
 | DL-007-06 | **Rebuild-equals-incremental asserted in the test suite.** | Trust the incremental path; rebuild only for support | The incremental path is where subtle ordering bugs live, and they are invisible until someone reconciles. Asserting the two agree turns a class of silent corruption into a failing test. |
 | DL-007-07 | **Rounding at display only.** | Round at each step to keep stored values tidy | Rounding intermediates accumulates error across hundreds of transactions until the average visibly diverges from the broker's. The stored value must carry full precision. |
+| DL-007-08 | **A split ratio is derived and confirmed against B3's published factor.** *(2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113).)* | Derive only; B3's factor only; manual ratio only | B3's Movimentação states a quantity, not a ratio. Derivation alone is wrong whenever earlier history is incomplete (a real account's reverse split followed shares still unclassified) and ambiguous for same-day split-and-grupamento pairs. B3's factor alone is keyed by issuer, not ticker, and has no class. Requiring both to agree applies an event only when two independent sources say the same thing, and a disagreement surfaces instead of corrupting every later average (BR-007-15). The classify form's ratio stays the manual fallback. |
+| DL-007-09 | **A fraction sold at auction is treated by origin.** *(2026-09-15, #113.)* | Always a sale; always income | Brazilian IRPF guidance declares a bonificação fraction's auction proceeds as exempt income without changing *preço médio*, while a split or grupamento fraction is an alienação that counts towards the monthly exemption and recomputes the average. One rule would disagree with what the user must report for one of the two. |

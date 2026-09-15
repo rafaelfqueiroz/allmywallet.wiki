@@ -20,7 +20,7 @@ The measure that matters most here is **yield on cost**: income relative to what
 
 | ID | Rule |
 |---|---|
-| BR-014-01 | Show total proventos received in the period, broken out by type: dividend, JCP, rendimento, amortization. |
+| BR-014-01 | Show total proventos received in the period, broken out by type: dividend, JCP, rendimento, amortization, **leilão de frações** — the cash paid for a bonificação fraction B3 sold at auction (SPEC-007 BR-007-05a). *(Amended 2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113) — see DL-014-08.)* |
 | BR-014-02 | JCP is reported separately from dividends. They are taxed differently in Brazil and users track them apart. |
 | BR-014-03 | Monthly income chart with a **12-month moving average**, to cut the lumpiness of quarterly and irregular payers. |
 | BR-014-04 | Income breaks down by the selected grouping (SPEC-011) — asset class, wallet, individual asset — ranked, with each group's share of total income. |
@@ -36,7 +36,8 @@ The measure that matters most here is **yield on cost**: income relative to what
 
 # Acceptance Criteria
 
-- [ ] Total proventos for a period are correct and broken out by all four types.
+- [ ] Total proventos for a period are correct and broken out by all five types.
+- [ ] A bonificação fraction's auction cash appears as *leilão de frações*, never as dividend or rendimento; a split or grupamento fraction's auction cash is a sale (SPEC-007 BR-007-04b), not a provento.
 - [ ] JCP is reported separately from dividends.
 - [ ] The monthly income chart is correct, and the 12-month moving average smooths a quarterly payer as expected.
 - [ ] Income breaks down by every grouping dimension, ranked, with shares summing to 100%.
@@ -75,3 +76,4 @@ The measure that matters most here is **yield on cost**: income relative to what
 | DL-014-05 | **Wallet income uses allocations as they stood at the time of each earning.** | Use current allocations throughout history | Otherwise moving a holding into the Retirement wallet today would retroactively rewrite years of that wallet's income history — a number that changes when nothing about the past changed. This is the same reasoning as SPEC-013 DL-013-05. |
 | DL-014-06 | **Ship the upcoming-income view degraded rather than dropping it.** | Cut it from v1 entirely; delay v1 for a paid data source | Received income — the bulk of the report's value — is fully available from B3 extracts. Cutting the forward view entirely loses a real feature for users whose data does happen to be available; showing an empty section without explanation would read as "you have no upcoming income", which is worse than saying nothing is known. |
 | DL-014-07 | **Cross-report equality with Portfolio Value asserted.** | Let each report compute earnings independently | Same reasoning as SPEC-013 DL-013-06: two reports disagreeing about how much income was received is a trust-destroying defect, and an automated assertion catches it in CI. |
+| DL-014-08 | **Leilão de frações is its own provento type.** *(2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113).)* | Record it as rendimento; record it as dividend | IRPF guidance declares a bonificação fraction's auction proceeds as exempt income under *Outros*, distinct from dividends and FII rendimentos. Folding it into either would inflate that type's totals and its dividend yield with money that is neither — the same reasoning that keeps JCP apart (DL-014-02). |
