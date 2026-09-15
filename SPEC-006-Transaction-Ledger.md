@@ -59,7 +59,7 @@ Also covers manual transaction management — essential both for assets outside 
 - [ ] Each row displays its provenance — import batch or manual — in the UI.
 - [ ] CSV export reflects active filters and neutralises formula-injection cells.
 - [ ] A CDB absent from every B3 extract can be added manually, appears in Portfolio Value, and can be allocated to a wallet.
-- [ ] All thirteen transaction types can be created, edited and deleted.
+- [ ] All fifteen transaction types can be created, edited and deleted.
 - [ ] Editing a transaction's quantity recalculates positions, average cost and every dependent report from that date forward.
 - [ ] Deleting a transaction shows what will be recalculated before confirming.
 - [ ] Attempting to sell more than held at that date is refused with an explanation naming the held quantity.
