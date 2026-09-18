@@ -26,7 +26,7 @@ Also covers manual transaction management — essential both for assets outside 
 | BR-006-02 | Every transaction records its provenance: the originating `ImportBatch`, or a manual-entry marker. Provenance is visible in the UI, not merely stored. |
 | BR-006-03 | `Transaction.status` ∈ {`active`, `unclassified`, `superseded`}. Only `active` rows enter calculations. |
 | BR-006-04 | `Transaction.natural_key` is unique per user, enforced by a database constraint (DM-1). |
-| BR-006-05 | Supported types: buy, sell, dividend, JCP, rendimento, amortization, split, grupamento, bonificação, subscription, transfer in, transfer out, adjustment, **leilão de frações** (the cash for a bonificação fraction sold at auction — a provento, SPEC-014 BR-014-01) and **fração de bonificação** (a bonificação fraction B3 removed — quantity leaves at unchanged total cost, SPEC-007 BR-007-05a). *(Amended 2026-09-15, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113).)* |
+| BR-006-05 | Supported types: buy, sell, dividend, JCP, rendimento, amortization, split, grupamento, bonificação, subscription, transfer in, transfer out, adjustment, **leilão de frações** (the cash for a bonificação fraction sold at auction — a provento, SPEC-014 BR-014-01), **fração de bonificação** (a bonificação fraction B3 removed — quantity leaves at unchanged total cost, SPEC-007 BR-007-05a), **conversion out** and **conversion in**. Conversion legs share a required group identifier; `conversion_in` carries an exact cost-basis amount, and both types have zero cash value. They are created, edited and deleted only as one complete group. *(Amended 2026-09-18, [#113](https://github.com/rafaelfqueiroz/allmywallet/issues/113), [#121](https://github.com/rafaelfqueiroz/allmywallet/issues/121).)* |
 | BR-006-06 | Monetary values are stored as exact decimals — never floating point — at 2 places for currency and 8 for quantities (CR-2). |
 
 ## History & search
@@ -59,7 +59,7 @@ Also covers manual transaction management — essential both for assets outside 
 - [ ] Each row displays its provenance — import batch or manual — in the UI.
 - [ ] CSV export reflects active filters and neutralises formula-injection cells.
 - [ ] A CDB absent from every B3 extract can be added manually, appears in Portfolio Value, and can be allocated to a wallet.
-- [ ] All fifteen transaction types can be created, edited and deleted.
+- [ ] All seventeen transaction types can be created, edited and deleted; conversion legs are managed atomically as one group.
 - [ ] Editing a transaction's quantity recalculates positions, average cost and every dependent report from that date forward.
 - [ ] Deleting a transaction shows what will be recalculated before confirming.
 - [ ] Attempting to sell more than held at that date is refused with an explanation naming the held quantity.
