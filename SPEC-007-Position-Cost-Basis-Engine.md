@@ -33,7 +33,7 @@ Nothing here is configurable (SPEC-002, DL-002-03): a runtime toggle between ave
 | BR-007-05b | **Asset conversion:** every linked `conversion_out` leg removes its quantity and proportional average-cost basis without realised gain; the group's `conversion_in` legs add their stated quantities and exact allocated cost basis. The sum of incoming cost equals the sum removed, cash value is zero, and a one-to-many conversion without explicit allocation weights is not applied. *(Added 2026-09-18, [#121](https://github.com/rafaelfqueiroz/allmywallet/issues/121) — see DL-007-10.)* |
 | BR-007-06 | **Subscription:** treated as a buy at the subscription price. |
 | BR-007-07 | **Position fully closed then reopened:** average cost resets — a new lot begins. Residual cost from the closed lot must not carry over. |
-| BR-007-08 | Positions are tracked per `(user, asset, institution)`, and aggregated across institutions for portfolio-level views. |
+| BR-007-08 | Positions are tracked per `(user, asset, institution)`, and aggregated across institutions for portfolio-level views. Which institution that is comes from SPEC-005 BR-005-14's identity rule: two spellings of one broker are one institution and therefore one position. *(Amended 2026-09-20, [#136](https://github.com/rafaelfqueiroz/allmywallet/issues/136).)* |
 
 ## Realized gain
 
