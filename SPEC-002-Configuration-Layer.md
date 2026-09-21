@@ -46,6 +46,7 @@ This spec is **blocking for SPEC-008**, not merely useful to it: FR-6.15 require
 | `import.staleness_days` | 30 | Deployment / user | FR-4.2 |
 | `import.reminder_enabled` | off (opt-in) | User | FR-4.3 |
 | `import.max_upload_mb` | 10 | Deployment | FR-2.4 |
+| `import.subscription_credit_window_days` | 120 | Deployment | SPEC-005 BR-005-20d ([#144](https://github.com/rafaelfqueiroz/allmywallet/issues/144)) |
 | `reports.concentration_threshold_pct` | 20 | User | FR-5.24 |
 | `reports.default_grouping` | asset class / asset | User | FR-5.28 |
 | `reports.benchmarks` | CDI, IPCA, IBOV | User | FR-5.4 |
