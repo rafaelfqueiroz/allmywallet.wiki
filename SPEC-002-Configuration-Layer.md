@@ -42,6 +42,9 @@ This spec is **blocking for SPEC-008**, not merely useful to it: FR-6.15 require
 | `quotes.budget_alert_pct` | 70 | Deployment | FR-6.13 |
 | `quotes.provider` | `brapi_free` | Deployment | FR-6.10 |
 | `quotes.ondemand_rate_limit` | — | Deployment | FR-6.22 |
+| `quotes.close_capture_time` | 22:00 | Deployment | FR-6.2, SPEC-008 BR-008-09 ([#171](https://github.com/rafaelfqueiroz/allmywallet/issues/171)) |
+| `quotes.cotahist_annual_min_days` | 100 | Deployment | SPEC-008 BR-008-30 ([#171](https://github.com/rafaelfqueiroz/allmywallet/issues/171)) |
+| `quotes.cotahist_timeout_ms` | 300000 | Deployment | SPEC-008 BR-008-30 ([#171](https://github.com/rafaelfqueiroz/allmywallet/issues/171)) |
 | `market.trading_calendar` | B3 calendar (data) | Deployment | FR-6.6 |
 | `import.staleness_days` | 30 | Deployment / user | FR-4.2 |
 | `import.reminder_enabled` | off (opt-in) | User | FR-4.3 |
