@@ -142,10 +142,11 @@ Sources for the automatic half:
 
 | Data | Source | Notes |
 |---|---|---|
-| Listed asset quotes | Market data API (e.g. brapi.dev), free tier | ~30-min delayed intraday **during the session only**, for **held assets only**, + official close after it (F6.1). Anything else is fetched on demand and persisted (F6.3). Abstracted behind a provider interface |
+| Listed asset quotes | Market data API (e.g. brapi.dev), free tier | ~30-min delayed intraday **during the session only**, for **held assets only** (F6.1). Anything else is fetched on demand and persisted (F6.3). Abstracted behind a provider interface |
 | Tesouro Direto prices & rates | Tesouro Transparente daily CSV | Official, public, no key required |
 | CDI, IPCA, Selic | BCB SGS API (series 12, 433, 11) | Official, public, no key required |
 | IBOV | Market data API | Same provider as quotes |
+| Official closes and price history of listed assets | B3 historical quotes (COTAHIST) | Official, public, no key required. Daily and annual files since 1986; `PREULT` is the official close (FR-6.2, FR-8.72; SPEC-008 BR-008-30). B3's consumption policy limits it to informational charts and tables (SPEC-008 BR-008-31) |
 | Split, grupamento and bonificação factors | B3 listed-companies public data | Official, public, no key required. Confirms a split ratio derived from the extract; never a source of custody data (SPEC-008 BR-008-29, #113) |
 
 ### 4.3 Freshness and staleness UX
@@ -1084,7 +1085,7 @@ The product is not released. It runs on its owner's laptop against their own rea
 | FR-8.69 | On start, the instance **upgrades automatically** when `:latest` differs from the running image. |
 | FR-8.70 | The upgrade sequence is fixed — backup, pull, gated migration, start, health check — and **no migration runs without a backup from the same upgrade**. |
 | FR-8.71 | A failed migration keeps the current image; a failed health check restarts the last-known-good image; start never blocks on the registry. |
-| FR-8.72 | On worker start, **missed business days are caught up** before schedules resume — closes backfilled from the provider, snapshots and accrual recomputed in date order — within the request budget and a configured day limit; unrecoverable days are marked as gaps, never interpolated. |
+| FR-8.72 | On worker start, **missed business days are caught up** before schedules resume — closes backfilled from B3's historical quotes (COTAHIST), snapshots and accrual recomputed in date order — within the request budget and a configured day limit; unrecoverable days are marked as gaps, never interpolated. |
 | FR-8.73 | Recovered days never trigger opportunity email. A real transactional email provider replaces the log sender, behind the existing port. |
 | FR-8.74 | Full-disk encryption is a precondition the setup enforces, and raw B3 extracts are kept outside the repository. |
 
