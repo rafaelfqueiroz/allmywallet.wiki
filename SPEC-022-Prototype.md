@@ -2,7 +2,7 @@
 
 The owner approved this prototype on **2026-10-09** ([SPEC-022](SPEC-022-Interface-Design-Navigation) DL-022-13). Every later M10 pull request is measured against it (DL-022-01).
 
-- **Brand:** navy on near-neutral graphite surfaces (DL-022-05). The token values, with their measured contrast and colour-vision separation, are tabled in [#203](https://github.com/rafaelfqueiroz/allmywallet/issues/203).
+- **Brand:** navy on near-neutral graphite surfaces (DL-022-05). The token values, with their measured contrast and colour-vision separation, are in [SPEC-022 › Approved tokens](SPEC-022-Interface-Design-Navigation#approved-tokens).
 - **Source:** the interactive prototype is a claude.ai artifact, private to the owner: https://claude.ai/artifact/P2aaV4bdgs48CUKSYFzxC6. These images are rendered from the same source at 1440 px wide, so the target stays readable without access to it.
 - **Data:** every figure, name and asset holding is fictitious.
 - **States:** pages show their default state. Hover, focus, open menus, errors and masked values are shown per component on the component sheets.

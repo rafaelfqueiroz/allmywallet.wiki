@@ -170,4 +170,49 @@ Setup moves away from figures. Creating wallets and assigning assets, importing 
 | DL-022-10 | **Preferências is split by kind: personal preferences in the account menu, feature parameters next to their feature.** | Move the whole page to the account menu; keep the whole page under Configurações | A drift tolerance belongs next to the wallets it tunes. Deriving the split from the registry keeps both screens generated (DESIGN.md DS-30). |
 | DL-022-11 | **Desktop first.** | Full mobile parity; desktop only | The instance is loopback-only on a laptop (SPEC-021). Dropping narrow widths entirely would break BR-016-19, so they keep working, but without dedicated design effort. |
 | DL-022-12 | **Importar uses two tabs: Enviar (upload beside the guide) and Histórico.** | One page with the guide beside the upload and the history last | It applies BR-022-15 consistently. A single page still grows with the history. |
-| DL-022-13 | **The visual prototype is approved (2026-10-09):** [rendered on the SPEC-022-Prototype page](SPEC-022-Prototype); source https://claude.ai/artifact/P2aaV4bdgs48CUKSYFzxC6 — the palette with its contrast table and colour-vision simulation, the component sheet, the frame with the account menu open, and Painel, Portfólio › Patrimônio and Configurações › Carteiras, each in both themes. Every later M10 PR is measured against it (DL-022-01). | — | Owner's approval after one review of the whole prototype and three rounds on the brand colour (DL-022-05). The approved token values are tabled in [#203](https://github.com/rafaelfqueiroz/allmywallet/issues/203), and the approved screens are rendered on [SPEC-022-Prototype](SPEC-022-Prototype), so the implementation does not depend on access to the prototype, which is private to the owner. Process record: [#202](https://github.com/rafaelfqueiroz/allmywallet/issues/202). |
+| DL-022-13 | **The visual prototype is approved (2026-10-09):** [rendered on the SPEC-022-Prototype page](SPEC-022-Prototype); source https://claude.ai/artifact/P2aaV4bdgs48CUKSYFzxC6 — the palette with its contrast table and colour-vision simulation, the component sheet, the frame with the account menu open, and Painel, Portfólio › Patrimônio and Configurações › Carteiras, each in both themes. Every later M10 PR is measured against it (DL-022-01). | — | Owner's approval after one review of the whole prototype and three rounds on the brand colour (DL-022-05). The approved token values are in [Approved tokens](#approved-tokens), and the approved screens are rendered on [SPEC-022-Prototype](SPEC-022-Prototype), so the implementation does not depend on access to the prototype, which is private to the owner. Process record: [#202](https://github.com/rafaelfqueiroz/allmywallet/issues/202). |
+
+# Approved tokens
+
+The token values approved with the prototype (DL-022-13). [#203](https://github.com/rafaelfqueiroz/allmywallet/issues/203) implements them in `src/app/globals.css` and DESIGN.md; from then on DESIGN.md holds the living values, and this table records what the owner approved.
+
+Brand **D · Marinho**: a navy on near-neutral graphite surfaces (DL-022-05, amended).
+
+| Token | Light | Dark | Note |
+|---|---|---|---|
+| **Brand, navigation, focus** | | | |
+| `--primary` | `oklch(0.4 0.12 258)` | `oklch(0.78 0.08 258)` | navy |
+| `--primary-hover` | `oklch(0.34 0.1 258)` | `oklch(0.84 0.065 258)` | **new** |
+| `--primary-foreground` | `oklch(0.99 0 0)` | `oklch(0.19 0.025 258)` |  |
+| `--ring` | `oklch(0.4 0.12 258)` | `oklch(0.78 0.08 258)` | tracks `--primary` (DS-06) |
+| `--nav-active` | `oklch(0.94 0.022 258)` | `oklch(0.3 0.04 258)` | **new** — active nav fill, never the focus ring (BR-022-33) |
+| `--nav-active-foreground` | `oklch(0.36 0.1 258)` | `oklch(0.88 0.05 258)` | **new** |
+| **Surfaces — near-neutral graphite** | | | |
+| `--background` | `oklch(0.975 0.0012 260)` | `oklch(0.17 0.0036 260)` | page |
+| `--card` | `oklch(1 0 0)` | `oklch(0.215 0.0042 260)` | card layer |
+| `--popover` | `oklch(1 0 0)` | `oklch(0.265 0.0048 260)` | raised layer |
+| `--muted` | `oklch(0.955 0.0018 260)` | `oklch(0.245 0.0042 260)` | `--secondary` keeps tracking it |
+| `--accent` | `oklch(0.95 0.0018 260)` | `oklch(0.275 0.0048 260)` | hover surface |
+| `--sidebar` | `oklch(0.985 0.0009 260)` | `oklch(0.195 0.0039 260)` |  |
+| **Text and lines** | | | |
+| `--foreground` | `oklch(0.22 0.0045 260)` | `oklch(0.96 0.0012 260)` | also every `*-foreground` of a surface |
+| `--muted-foreground` | `oklch(0.5 0.0048 260)` | `oklch(0.73 0.0045 260)` |  |
+| `--border` | `oklch(0.91 0.0018 260)` | `oklch(0.32 0.0042 260)` |  |
+| `--input` | `oklch(0.64 0.0036 260)` | `oklch(0.52 0.0045 260)` | darker than today: 3:1 field boundary (WCAG 1.4.11) |
+| **Gain, loss, destructive — unchanged (DL-05)** | | | |
+| `--positive` | `oklch(0.5 0.14 150)` | `oklch(0.72 0.16 150)` |  |
+| `--negative` | `oklch(0.53 0.19 25)` | `oklch(0.7 0.18 25)` |  |
+| `--destructive` | `oklch(0.53 0.19 25)` | `oklch(0.7 0.18 25)` |  |
+| `--destructive-foreground` | `oklch(0.99 0 0)` | `oklch(0.17 0.0036 260)` |  |
+| **Status — text on its `-surface` (BR-022-31)** | | | |
+| `--success` / `--success-surface` | `oklch(0.46 0.12 150)` / `oklch(0.95 0.04 150)` | `oklch(0.78 0.14 150)` / `oklch(0.3 0.05 150)` | **new** |
+| `--progress` / `--progress-surface` | `oklch(0.45 0.15 300)` / `oklch(0.95 0.025 300)` | `oklch(0.85 0.085 300)` / `oklch(0.3 0.05 300)` | **new** — violet, never the brand hue |
+| `--warning` / `--warning-surface` | `oklch(0.5 0.11 65)` / `oklch(0.965 0.04 90)` | `oklch(0.84 0.12 85)` / `oklch(0.32 0.05 75)` | **new** |
+| `--danger` / `--danger-surface` | `oklch(0.51 0.18 25)` / `oklch(0.955 0.02 25)` | `oklch(0.76 0.14 25)` / `oklch(0.31 0.06 25)` | **new** |
+| `--neutral` / `--neutral-surface` | `oklch(0.46 0.0045 260)` / `oklch(0.94 0.0018 260)` | `oklch(0.8 0.0036 260)` / `oklch(0.31 0.0036 260)` | **new** |
+| `--opportunity-*`, `--chart-1`…`--chart-8` | unchanged | unchanged | DS-10, SPEC-018 |
+| `--shadow-raised` | `0 1px 2px oklch(0.22 0.0045 260 / 0.06), 0 8px 24px oklch(0.22 0.0045 260 / 0.1)` | `0 1px 2px oklch(0 0 0 / 0.3), 0 12px 32px oklch(0 0 0 / 0.45)` | **new** — popovers and menus |
+| `--radius` | `0.625rem` | `0.625rem` | prototype value (today `0.5rem`) |
+| `--sidebar-primary`, `-primary-foreground`, `-accent`, `-accent-foreground`, `-border`, `-ring` | → `primary`, `primary-foreground`, `nav-active`, `nav-active-foreground`, `border`, `ring` | same | shadcn sidebar aliases |
+
+Measured on the final sRGB, both themes: every text pair ≥ 4.5:1 (button 9.06 / 9.23:1, link on card 9.33 / 8.76:1, active nav 9.20 / 9.51:1, lowest text pair `danger` on `danger-surface` 5.50:1), `--input` on card and page 3.13–3.47:1. Colour-vision separation of `--primary` — Machado, Oliveira & Fernandes (2009) matrices at severity 1.0 in linear RGB, ΔE in OKLab — minimum over protanopia and deuteranopia and both themes: gain **0.160**, loss **0.165**, in-progress **0.035**.
