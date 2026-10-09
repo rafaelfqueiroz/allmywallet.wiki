@@ -1,0 +1,172 @@
+# SPEC-022 — Interface Design & Navigation
+
+| | |
+|---|---|
+| **Status** | Draft |
+| **PRD source** | [F11](PRD#f11--interface-design--navigation) (FR-12.1–12.30) |
+| **Depends on** | SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-010, SPEC-011, SPEC-016, SPEC-018, SPEC-020 |
+| **Required by** | — |
+| **Milestone** | M10 |
+
+# Description
+
+The first twenty-one specs each owned their own screens, and M0–M9 built them one at a time. [#33](https://github.com/rafaelfqueiroz/allmywallet/issues/33) gave those screens shared tokens, primitives and patterns ([`docs/guidelines/DESIGN.md`](https://github.com/rafaelfqueiroz/allmywallet/blob/main/docs/guidelines/DESIGN.md)). Three things were never decided anywhere, though:
+
+- **the brand colour.** DESIGN.md DL-08 left a placeholder hue.
+- **how a destination organises more than one task.**
+- **where each thing lives.**
+
+A walkthrough of the personal instance on 2026-10-09 showed what that cost:
+
+- The interface reads as black with white text.
+- Carteiras and Importar stack every task on one long page, and Importar's history pushes the export guide off the screen. Relatórios uses tabs instead.
+- Pages start at different left edges.
+- Field instructions break the alignment of a row of fields, and select controls clip their own text.
+- There is no way to sign out, although BR-001-07 specifies what sign-out must do.
+- The theme switch is buried in Preferências.
+
+**The constraint that shapes the navigation is current state versus performance over time.**
+
+- "What do I hold now" covers values at the latest quote, composition, how holdings spread across wallets, and progress towards goals.
+- "How did it perform over a period" covers growth, return against indexes, and earnings.
+
+Only the second question takes a period. The navigation follows that line: **Portfólio** answers the first, **Relatórios** the second. The data draws the same line. The first question reads current positions and the latest quote. The second reads `DailyValuationSnapshot` over a range (SPEC-011, BR-011-13). The owner's reference tool, Status Invest, makes the same distinction.
+
+Setup moves away from figures. Creating wallets and assigning assets, importing extracts and defining watch rules move to **Configurações**. Settings that belong to the person rather than to a feature move to an **account menu**: account, preferences, privacy, theme and sign-out.
+
+**Boundary with DESIGN.md.**
+
+- This spec owns **what** the interface must do: the destinations, the obligations every page meets, how value masking behaves, and how themes behave.
+- DESIGN.md owns **how**: the tokens, the components and the `DS-` rules. It is amended in the same PRs that implement this spec.
+- A visual prototype, approved by the owner, comes before any screen migrates (DL-022-01).
+
+# Business rules
+
+## Navigation and destinations
+
+| ID | Rule |
+|---|---|
+| BR-022-01 | Primary navigation lists exactly five destinations, in this order: **Painel, Portfólio, Relatórios, Transações, Configurações**. |
+| BR-022-02 | **Portfólio** shows the current state of holdings, valued at the latest quote, and **takes no period**. Its tabs are:<br>• **Patrimônio**: the current total, broken down by class and by asset.<br>• **Composição**: SPEC-015, current composition.<br>• **Carteiras**: how holdings spread across wallets, wallet comparison by value, and balancing (SPEC-010, SPEC-017).<br>• **Metas**: SPEC-019. |
+| BR-022-03 | **Relatórios** shows performance over a period, and **every tab takes one** (BR-011-01). Its tabs are **Evolução patrimonial** (SPEC-013), **Rentabilidade** (SPEC-012) and **Proventos** (SPEC-014). Composition drift over time (BR-015-04) is shown in Evolução patrimonial, as the series stacked by grouping (BR-013-05). It is not shown in Portfólio, which takes no period. |
+| BR-022-04 | **Transações** remains a destination of its own. The ledger is the source every figure derives from, and it is where manual entries are made (SPEC-006). |
+| BR-022-05 | **Configurações** holds setup and **never shows a portfolio figure**. Its sections are:<br>• **Carteiras**: create, edit, delete, assign assets, standing rules (SPEC-010).<br>• **Importar**: SPEC-005.<br>• **Observar preços**: the rules (SPEC-018). |
+| BR-022-06 | In the pt-BR interface the whole portfolio is called **Portfólio**, and the purpose groups are called **Carteiras**. "Carteira" never names the whole portfolio. The domain model is unchanged. |
+| BR-022-07 | **Painel** summarises and links to the detail; it owns no detail of its own. Each card links to the destination that owns its detail. It carries:<br>• the headline figures with their freshness (BR-005-27);<br>• the reconciliation status (BR-005-26);<br>• "Precisa da sua atenção" (BR-010-12, BR-020-15);<br>• a card listing held assets currently in a buy or sell state (SPEC-018), each linking to its rule. |
+| BR-022-08 | **Every URL that existed before this spec keeps working.** A moved screen's old path redirects permanently to its new one. E-mails already sent link to the old paths, as do bookmarks. Those e-mails include SPEC-018 notifications and SPEC-005 reminders. |
+
+## Account menu
+
+| ID | Rule |
+|---|---|
+| BR-022-09 | Every authenticated screen has a **top bar** holding the masking toggle (BR-022-24) and an **account menu**. The menu shows the user's name, e-mail and picture as Google supplies them (BR-001-05). |
+| BR-022-10 | The account menu holds everything that belongs to the person rather than to a feature: **Conta**, **Preferências**, **Privacidade**, the onboarding guide's help entry (BR-020-13), the **theme switch** (BR-022-30) and **Sair**. |
+| BR-022-11 | **Sair** is one menu action away from every authenticated screen. It invalidates the session server-side (BR-001-07) and lands on the sign-in page. It is a form submission, never a link that a prefetch could trigger. |
+| BR-022-12 | **Conta** shows the profile read-only, exactly as Google supplies it, and links to Privacidade for export and deletion. It never duplicates SPEC-004's controls (BR-004-09). |
+| BR-022-13 | **Preferências** holds only personal preferences: theme, reminders and display defaults (report grouping, benchmarks). A registry key that tunes a feature with a Configurações section is rendered in that section instead: import windows and staleness under Importar, drift tolerance under Carteiras. The split is **derived from the registry**, so both screens stay generated (SPEC-002; DESIGN.md DS-30). |
+
+## Page structure
+
+| ID | Rule |
+|---|---|
+| BR-022-14 | Every destination renders in **one page frame**: a header, then the content. The header carries the title, the primary actions on the right and, where it applies, the scope selector (BR-022-17). Every destination shares **the same left edge and maximum width**; a page never chooses its own. |
+| BR-022-15 | A destination with more than one task presents them as **tabs: one task per tab, each tab with its own URL**. A page never stacks unrelated tasks vertically. |
+| BR-022-16 | Configurações uses a **vertical sub-navigation** for its sections. A section with more than one task uses tabs inside it. Importar has two: **Enviar**, where the upload sits beside the B3 export guide (SPEC-020) so both are visible together, and **Histórico**. |
+| BR-022-17 | Portfólio and Relatórios share **one scope selector** in the page header: all wallets, or a single wallet (BR-011-02). The selection is carried in the URL, so switching tabs keeps it (BR-011-11). It replaces each report's own scope field. |
+| BR-022-18 | A collection of records renders as a **table**:<br>• sortable columns;<br>• pagination with a selectable page size;<br>• a search or filter bar when the collection can exceed one page;<br>• an empty state (BR-011-16).<br>A list never grows a page without bound. Narrow screens keep the card rendering (DESIGN.md DS-28). |
+| BR-022-19 | **Desktop is the design target.** Widths down to 360px keep working (BR-016-19), without dedicated layouts. |
+
+## Forms and controls
+
+| ID | Rule |
+|---|---|
+| BR-022-20 | A field's instructions render as an **info icon beside its label**. The icon opens on hover, on keyboard focus and on tap, and the instructions stay in the field's accessible description. Instructions never change a field's height, so fields in a row stay aligned. |
+| BR-022-21 | **Validation errors are never hidden behind the icon.** They render inline, under the field. |
+| BR-022-22 | **No control clips its own text.** A select shows its full selected value at its default size. |
+| BR-022-23 | Every visible string is pt-BR, including native control chrome: a file field shows Portuguese text, never the browser's "Choose Files" (BR-016-17). Every date is `dd/mm/yyyy`, including period labels (BR-016-18). |
+
+## Value masking
+
+| ID | Rule |
+|---|---|
+| BR-022-24 | An **eye toggle** in the top bar masks **every money amount**, and **the value labels and tooltips of value charts**, on every authenticated screen. Quantities, percentages and chart shapes stay visible. |
+| BR-022-25 | The masking state is a **user-level preference** (`ui.hide_values`, SPEC-002) and is **applied when the server renders the page**. An unmasked amount is therefore never painted, not even before hydration, and the state follows the user to another device. |
+| BR-022-26 | A masked amount renders as a **fixed-width placeholder** (`R$ ••••••`), whatever its magnitude, so the number of digits does not leak. Its accessible name says the value is hidden. |
+| BR-022-27 | **Masking affects display only.** CSV exports (BR-011-12) and data-rights exports (SPEC-004) are explicit requests for the data, and are never masked. |
+
+## Visual language
+
+| ID | Rule |
+|---|---|
+| BR-022-28 | The brand colour is a **teal**, used for actions, navigation state and focus, **never for a figure**. Gains stay green and losses red, always with a sign or an arrow (DESIGN.md DS-09). The brand teal and the gain green differ in hue enough to stay distinguishable under protanopia and deuteranopia, verified by simulation. |
+| BR-022-29 | **Light and dark are both first-class themes.** Every token is defined in both, and both meet WCAG 2.1 AA (BR-016-15). The dark theme separates page, card and raised surfaces by lightness, never as one black plane. |
+| BR-022-30 | The theme switch offers **Claro, Escuro and Sistema**. It lives in the account menu, applies without a reload, and persists on the account (`ui.theme`, DESIGN.md DS-29). New accounts default to Sistema. |
+| BR-022-31 | Status badges use **semantic colours**: success, in progress, warning, danger and neutral. A warning, such as an open divergence, never uses the loss colour or the destructive-action colour (DESIGN.md DS-05). |
+| BR-022-32 | **Each concept has one wording across all screens.** An estimated value carries the same label everywhere, and the label sits beside the figure it qualifies. Today the screens mix "Estimado" and "Preço estimado". |
+| BR-022-33 | The active navigation item **looks the same on every destination**, and looks different from the keyboard focus ring. |
+
+## Figures that read wrong
+
+| ID | Rule |
+|---|---|
+| BR-022-34 | **A total is never summed across rows of different units.** A quantity total appears only where every row is the same asset. Wallet comparisons and grouped reports show value, cost, return and share of portfolio instead. Today Reserva de Oportunidade reads 30.500.000, a count of R$ 0,01 CDB units, and a report total reads 30.520.243,4. |
+| BR-022-35 | Every item in "Precisa da sua atenção" names **the asset or assets and the movement type involved**, and **what resolves it**: a re-import, a decision by the user, or a fix not yet shipped. An item never consists only of an import date and a row count (BR-020-18). The per-row decision is SPEC-005 BR-005-20f. |
+
+# Acceptance Criteria
+
+- [ ] The owner has approved a visual prototype, recorded in the Decision log with the prototype's link and date. It covers both themes, the component set, the frame with its navigation, and three pages: Painel, Portfólio › Patrimônio and Configurações › Carteiras.
+- [ ] The sidebar lists exactly Painel, Portfólio, Relatórios, Transações and Configurações, in that order. No other primary destination exists.
+- [ ] No Portfólio tab renders a period control. Every Relatórios tab does.
+- [ ] Wallet comparison, balancing and goals are reachable under Portfólio. Creating, editing and deleting a wallet and assigning assets are reachable only under Configurações › Carteiras.
+- [ ] No pt-BR string uses "Carteira" to mean the whole portfolio.
+- [ ] Every pre-M10 route answers with a permanent redirect to its new location, and a link from an existing notification e-mail lands on the right screen.
+- [ ] Sair works from every authenticated screen. Afterwards, the old session cookie is refused by the server, and a GET request alone never signs the user out.
+- [ ] The account menu shows the Google name, e-mail and picture, and holds Conta, Preferências, Privacidade, the onboarding guide, the theme switch and Sair.
+- [ ] Preferências shows no import, wallet or report-threshold parameter; each of those renders in its feature's Configurações section. Adding a new registry key needs no screen change.
+- [ ] Every destination's content starts at the same left edge and has the same maximum width, checked by a structural test, not by eye.
+- [ ] No page stacks two unrelated tasks; each tab has its own URL, and reloading a tab keeps it selected.
+- [ ] Choosing a wallet in the scope selector and switching between Portfólio and Relatórios tabs keeps that wallet. The scope survives a reload through the URL.
+- [ ] The import history, the transaction list and every other collection paginate. With 300 imports, the Importar › Enviar tab still shows the export guide without scrolling past the history.
+- [ ] A field with instructions has the same height as its neighbours. The instructions open on hover, on focus and on tap, and are read by a screen reader with the field.
+- [ ] A validation error is visible without opening any icon.
+- [ ] Every select shows its full selected value: Período, Escopo and Agrupar por on Relatórios, and every other select, checked in both themes.
+- [ ] No English browser chrome is visible, and no date renders as `yyyy-mm-dd`.
+- [ ] With masking on, no money amount and no value-chart label or tooltip appears in the rendered HTML of any authenticated page, and the toggle state persists across devices.
+- [ ] A masked amount has the same rendered width whatever its value.
+- [ ] A CSV export taken with masking on contains the real figures.
+- [ ] Both themes pass axe colour-contrast on every destination, and the brand teal and gain green are distinguishable under simulated protanopia and deuteranopia.
+- [ ] The theme switch in the account menu changes the theme without a reload, and the choice persists on the account.
+- [ ] An open divergence renders as a warning badge, never in the loss or destructive colour.
+- [ ] One label wording for estimated values exists in the pt-BR catalogue.
+- [ ] The active navigation item renders identically on every destination, whether or not it has keyboard focus.
+- [ ] No grouped view or wallet comparison shows a quantity total across different assets.
+- [ ] Every "Precisa da sua atenção" item names its asset(s), its movement type and what resolves it.
+- [ ] The Painel lists held assets currently in a buy or sell state, each linking to its rule.
+
+# Out of Scope
+
+- **New report content.** The tabs regroup existing reports. The only new figure is the Painel's watch-state card, and it reads SPEC-018's existing evaluation.
+- **Asset logos.** The reference tool shows them, but this project has no licensed source for them.
+- **A global asset search bar.**
+- **Dedicated mobile layouts or a native app** (BR-022-19).
+- **Changing the gain and loss colours.** DESIGN.md DL-05 stands.
+- **A webfont.** DESIGN.md DS-12 stands, unless the approved prototype says otherwise, in which case the decision is recorded here.
+- **Moving account deletion out of Privacidade** (SPEC-004).
+- **Any change to a calculation.** The data defects found during the same walkthrough have their own issues: [#197](https://github.com/rafaelfqueiroz/allmywallet/issues/197), [#198](https://github.com/rafaelfqueiroz/allmywallet/issues/198), [#199](https://github.com/rafaelfqueiroz/allmywallet/issues/199) and [#200](https://github.com/rafaelfqueiroz/allmywallet/issues/200).
+
+# Decision Logs
+
+| # | Decision | Alternatives considered | Rationale |
+|---|---|---|---|
+| DL-022-01 | **A visual prototype is approved before any screen migrates.** | Implement tokens and components directly, and review the result screen by screen in PRs | When a redesign is reviewed one PR at a time, every later screen copies whatever the first PR happened to do. Approving the palette, the frame and three pages up front gives every later PR a fixed target. It costs one review instead of one per page. |
+| DL-022-02 | **Navigation splits current state (Portfólio) from performance over time (Relatórios).** | Keep wallet analysis on the wallets page (status quo); move all wallet analysis into Relatórios (the owner's first answer, superseded after the reference walkthrough) | Only views over time take a period. Mixing the two puts a period control on views it does not affect. The split also follows the data: positions plus the latest quote, versus snapshots over a range (BR-011-13). It matches the owner's reference tool. |
+| DL-022-03 | **"Portfólio" for the whole, "Carteiras" for the purpose groups.** | "Carteira" and "Subcarteiras", as Status Invest does; "Minha carteira" and "Carteiras" | Owner's choice. Carteiras is the product's own concept, used across five specs and in the interface since M3. Renaming it would churn every wallet screen and e-mail. "Portfólio" is unambiguous. "Minha carteira" would leave the same word naming two things. |
+| DL-022-04 | **Transações remains its own destination.** | A tab inside Portfólio, as Status Invest does | The ledger is neither current state nor a report: it is the source both derive from (SPEC-006), and the one place where manual entries are made. |
+| DL-022-05 | **Teal brand; gains stay green.** | A green brand with gains recoloured; neutral figures that rely on signs alone | Owner's choice of a green/teal direction. Recolouring gains breaks the broker convention in DESIGN.md DL-05. Neutral figures discard a cue every Brazilian investor reads. A blue-leaning teal at a distinct hue keeps the two apart. Keeping the brand off figures entirely means it never sits where a gain is expected. |
+| DL-022-06 | **Masking is persisted on the account and applied by the server.** | Per device in browser storage; always start visible; always start hidden | Browser storage is read only after the first paint, so every amount would flash before hiding, which defeats the purpose in exactly the situation the feature is for. An account-level key follows the user across devices, the same way `ui.theme` does. |
+| DL-022-07 | **Masking covers money amounts and value-chart labels, not quantities or percentages.** | Also mask quantities; also mask percentages | Owner's choice. Percentages reveal performance, not wealth. **Known limit:** a determined viewer can multiply a quantity by a public price. Masking defends against a glance at the screen, not against inspection, and does not claim to. |
+| DL-022-08 | **Field instructions sit behind an info icon that opens on hover, focus and tap; errors stay inline.** | Inline hint text (status quo); hover only | Inline hints change a field's height, which misaligns the row (Configurações › Carteiras' "Objetivo"). Hover-only content is unreachable by keyboard and touch (WCAG 2.1.1, 1.4.13). An error hidden behind an icon is an error nobody reads. |
+| DL-022-09 | **One scope selector in the page header.** | A scope field in each report (status quo) | Per-report fields lose the scope on every tab switch. A single selector carried in the URL is BR-011-11 applied across tabs. |
+| DL-022-10 | **Preferências is split by kind: personal preferences in the account menu, feature parameters next to their feature.** | Move the whole page to the account menu; keep the whole page under Configurações | A drift tolerance belongs next to the wallets it tunes. Deriving the split from the registry keeps both screens generated (DESIGN.md DS-30). |
+| DL-022-11 | **Desktop first.** | Full mobile parity; desktop only | The instance is loopback-only on a laptop (SPEC-021). Dropping narrow widths entirely would break BR-016-19, so they keep working, but without dedicated design effort. |
+| DL-022-12 | **Importar uses two tabs: Enviar (upload beside the guide) and Histórico.** | One page with the guide beside the upload and the history last | It applies BR-022-15 consistently. A single page still grows with the history. |

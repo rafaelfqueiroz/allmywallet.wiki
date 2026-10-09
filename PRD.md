@@ -754,6 +754,86 @@ Two things it deliberately does not do. It **stores almost nothing** — every s
 | FR-11.21 | Before the first import the dashboard shows an explicit **onboarding empty state, not zeros** — a portfolio shown as R$ 0,00 is a false claim. |
 | FR-11.22 | **No screen fabricates sample or demo data.** A first-run user never sees numbers that are not theirs. |
 
+### F11 — Interface design & navigation
+
+M0–M9 built each screen inside the spec that needed it. A shared design system followed ([#33](https://github.com/rafaelfqueiroz/allmywallet/issues/33)), but three things were never decided:
+
+- a brand colour;
+- how a destination organises more than one task;
+- where each thing lives.
+
+A walkthrough on 2026-10-09 found:
+
+- a monochrome interface;
+- long single pages, next to a tabbed one;
+- no way to sign out;
+- misaligned fields and clipped controls;
+- figures summed across incompatible units.
+
+F11 owns **the navigation, the page structure every screen follows, the account surfaces, value masking and the visual language**. The visual implementation — tokens, components and the `DS-` rules — stays in `docs/guidelines/DESIGN.md`. Detailed in [SPEC-022](Specs).
+
+The navigation follows one distinction: **what the user holds now** (Portfólio) versus **how it performed over a period** (Relatórios). Only the second takes a period.
+
+#### F11.1 Navigation
+
+| ID | Requirement |
+|---|---|
+| FR-12.1 | Primary navigation has five destinations: **Painel, Portfólio, Relatórios, Transações, Configurações**. |
+| FR-12.2 | **Portfólio** shows current state and takes no period. Its tabs are Patrimônio, Composição, Carteiras (spread across wallets, comparison, balancing) and Metas. |
+| FR-12.3 | **Relatórios** shows performance over a period, and every tab takes one. Its tabs are Evolução patrimonial, Rentabilidade and Proventos. |
+| FR-12.4 | **Transações** stays its own destination: it is the source every figure derives from. |
+| FR-12.5 | **Configurações** holds setup and never a portfolio figure. Its sections are Carteiras (create, edit, assign), Importar and Observar preços (rules). |
+| FR-12.6 | In pt-BR, the whole portfolio is **Portfólio** and the purpose groups are **Carteiras**. |
+| FR-12.7 | The **Painel** summarises and links, and owns no detail. It includes a card listing held assets currently in a buy or sell state. |
+| FR-12.8 | Every pre-existing URL keeps working through a permanent redirect. |
+
+#### F11.2 Account
+
+| ID | Requirement |
+|---|---|
+| FR-12.9 | Every authenticated screen has a top bar with an **account menu** showing the Google name, e-mail and picture. |
+| FR-12.10 | The account menu holds Conta, Preferências, Privacidade, the onboarding guide, the theme switch and **Sair**. |
+| FR-12.11 | Sign-out is one menu action away from every authenticated screen, and is server-side (FR-1.4). |
+| FR-12.12 | **Conta** shows the profile read-only and links to Privacidade, without duplicating its controls. |
+| FR-12.13 | Preferências holds personal preferences only. Feature parameters render in their feature's Configurações section, and both screens stay generated from the registry (§8.7). |
+
+#### F11.3 Page structure
+
+| ID | Requirement |
+|---|---|
+| FR-12.14 | Every destination shares one page frame, one left edge and one maximum width. |
+| FR-12.15 | A destination with more than one task uses **tabs, one task per tab, each tab addressable by URL**. Unrelated tasks are never stacked on one page. |
+| FR-12.16 | Configurações uses a vertical sub-navigation. Importar is split into Enviar (upload beside the export guide) and Histórico. |
+| FR-12.17 | Portfólio and Relatórios share **one scope selector** (all wallets or one wallet), kept in the URL across tabs. |
+| FR-12.18 | Collections render as **paginated, sortable tables**. A list never grows a page without bound. |
+| FR-12.19 | Desktop is the design target, and FR-8.40's 360px floor still holds. |
+
+#### F11.4 Forms and controls
+
+| ID | Requirement |
+|---|---|
+| FR-12.20 | Field instructions sit behind an **info icon** that opens on hover, focus and tap, and they never change a field's height. Validation errors stay inline. |
+| FR-12.21 | No control clips its own text, and no browser chrome appears in English (FR-8.38, FR-8.39). |
+
+#### F11.5 Value masking
+
+| ID | Requirement |
+|---|---|
+| FR-12.22 | A top-bar **eye toggle** masks every money amount, and the value labels and tooltips of value charts. Quantities and percentages stay visible. |
+| FR-12.23 | The masking state is a **user-level preference applied when the server renders**, so values never flash, and it follows the user across devices. |
+| FR-12.24 | A masked amount is a fixed-width placeholder, whatever its magnitude. Exports are never masked. |
+
+#### F11.6 Visual language
+
+| ID | Requirement |
+|---|---|
+| FR-12.25 | The brand colour is a **teal**, used for actions, navigation and focus, never for a figure. Gains stay green and losses red, always with a sign or an arrow. |
+| FR-12.26 | **Light and dark are both first-class** and both WCAG AA (FR-8.37). The dark theme uses layered surfaces, not one black plane. |
+| FR-12.27 | The theme switch (Claro / Escuro / Sistema) lives in the account menu and persists on the account. |
+| FR-12.28 | Status badges use semantic colours. A warning never uses the loss or destructive colour. |
+| FR-12.29 | Each concept has one wording across all screens, and the active navigation state looks the same everywhere. |
+| FR-12.30 | **No total is summed across different units.** "Precisa da sua atenção" names, for every item, the asset, the movement type and what resolves it. |
+
 ---
 
 ## 6. Calculation rules
@@ -1106,6 +1186,7 @@ The product is not released. It runs on its owner's laptop against their own rea
 | **M7 — Balancing, opportunity & goals** | Wallet target allocations and drift (F7), buy/sell opportunity rules with email notification (F8), wallet growth and earnings goals (F9) | Targets total 100% and drift reconciles; rules evaluate with **zero** added provider requests; goals reconcile to Portfolio Value and to Earnings |
 | **M8 — Onboarding** | Guided first run, derived progress, required gates in the existing "Needs attention" queue, empty states, project-authored export diagrams (F10) | **More than 70% of signups reach a first successful import**; onboarding state reproducible entirely by query, with one persisted column |
 | **M9 — Personal deployment** | Loopback-only personal production on the owner's laptop: isolated database with a refusal guard, migrator in the image, backups before every migration and daily, automatic upgrade on start with rollback, catch-up of missed business days, a real email provider (§8.8) | The real portfolio survives a forced failed migration, a failed backup and a truncating test run against it; three days offline recover with gaps marked; no service is reachable from the network |
+| **M10 — Interface redesign** | Owner-approved visual prototype; teal brand in first-class light and dark themes; five-destination navigation (Portfólio for current state, Relatórios over time, Configurações for setup); account menu with sign-out; value masking; tabbed page structure and paginated tables applied to every screen (F11) | Every screen follows the one page frame; sign-out and masking work from every authenticated screen; both themes pass AA contrast; every pre-M10 URL redirects |
 
 M0–M2 constitute the smallest genuinely useful product: consolidated, trustworthy holdings. M4–M5 are what make it worth returning to. **M7 is the first post-launch increment** — nothing before it depends on it, and it is the milestone that answers Q6.
 
@@ -1179,6 +1260,7 @@ Every requirement from the original brief, and where it is met.
 | User must see only its own investments | §8.1 (FR-8.1–8.5) | PostgreSQL RLS as enforcement floor, not just query filters |
 | User PII should follow security rules defined at LGPD | §8.2 (FR-8.6–8.22) | Minimization (notably CPF never stored), legal bases, Art. 18 rights, retention, incident response |
 | **System should be configurable as much as possible** | **§8.7 (FR-8.41–8.50)** | Operational parameters are runtime config with defined resolution order, startup validation and audit. Registry of 18 initial keys. Explicit boundary: calculation conventions, security controls and monetary precision stay fixed — see FR-8.48–8.50 |
+| **Redesign the interface: usability, functionality, a design system and a colour palette, light and dark modes, and one standard way to organise pages** | **F11 (FR-12.1–12.30)** | Owner-approved prototype first (SPEC-022 DL-022-01). Five destinations split current state (Portfólio) from performance over time (Relatórios), modelled on the owner's reference tool. Setup moves to Configurações and personal settings to an account menu with sign-out. A teal brand in first-class light and dark themes. Tabs and paginated tables replace long single pages. Money and chart values can be masked. Visual implementation is amended into `docs/guidelines/DESIGN.md` |
 
 ---
 
