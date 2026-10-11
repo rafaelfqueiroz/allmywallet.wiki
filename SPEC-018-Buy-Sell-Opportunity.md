@@ -73,7 +73,7 @@ One honesty requirement follows from the first constraint. Quotes carry roughly 
 | BR-018-25 | Email requires **explicit opt-in**, recorded through the Consent entity (SPEC-004 BR-004-06, BR-004-07). It is off by default. |
 | BR-018-26 | **Per-asset mute** and a **global unsubscribe** are both available, and unsubscribe is honoured without requiring sign-in. |
 | BR-018-27 | Email is sent only during market hours plus a configurable quiet window (`notifications.quiet_hours`, SPEC-002). |
-| BR-018-28 | Email is pt-BR through i18n (SPEC-016) and carries **only** the asset, its price, the user's own threshold and the resulting state. No CPF, no position size, no portfolio value — an inbox is not a place to put holdings. |
+| BR-018-28 | Email is pt-BR through i18n (SPEC-016) and carries **only** the asset, its price, the user's own threshold and the resulting state. No CPF, no position size, no portfolio value — an inbox is not a place to put holdings. Two links are permitted, because a link carries no figure: the unsubscribe link (BR-018-26) and a link to the user's rule for that asset (SPEC-022 BR-022-08; added in [#212](https://github.com/rafaelfqueiroz/allmywallet/issues/212), acknowledged by the owner on 2026-10-11). |
 
 # Acceptance Criteria
 
