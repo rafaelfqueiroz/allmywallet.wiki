@@ -778,7 +778,7 @@ The navigation follows one distinction: **what the user holds now** (Portfólio)
 
 | ID | Requirement |
 |---|---|
-| FR-12.1 | Primary navigation has five destinations: **Painel, Portfólio, Relatórios, Transações, Configurações**. |
+| FR-12.1 | Primary navigation has five destinations: **Dashboard, Portfólio, Relatórios, Transações, Configurações**. |
 | FR-12.2 | **Portfólio** shows current state and takes no period. Its tabs are Patrimônio, Composição, Carteiras (spread across wallets, comparison, balancing) and Metas. |
 | FR-12.3 | **Relatórios** shows performance over a period, and every tab takes one. Its tabs are Evolução patrimonial, Rentabilidade and Proventos. |
 | FR-12.4 | **Transações** stays its own destination: it is the source every figure derives from. |
@@ -803,9 +803,9 @@ The navigation follows one distinction: **what the user holds now** (Portfólio)
 |---|---|
 | FR-12.14 | Every destination shares one page frame, one left edge and one maximum width. |
 | FR-12.15 | A destination with more than one task uses **tabs, one task per tab, each tab addressable by URL**. Unrelated tasks are never stacked on one page. |
-| FR-12.16 | Configurações uses a vertical sub-navigation. Importar is split into Enviar (upload beside the export guide) and Histórico. |
+| FR-12.16 | Configurações uses two rows of tabs: sections as main tabs, each section's tasks as pill tabs. Importar is split into Enviar (upload beside the export guide), Histórico and Parâmetros. |
 | FR-12.17 | Portfólio and Relatórios share **one scope selector** (all wallets or one wallet), kept in the URL across tabs. |
-| FR-12.18 | Collections render as **paginated, sortable tables**. A list never grows a page without bound. |
+| FR-12.18 | Collections render as **paginated, sortable tables** with text left and figures right, column widths independent of content, and truncated text shown in full on hover. A list never grows a page without bound. |
 | FR-12.19 | Desktop is the design target, and FR-8.40's 360px floor still holds. |
 
 #### F11.4 Forms and controls
@@ -831,8 +831,13 @@ The navigation follows one distinction: **what the user holds now** (Portfólio)
 | FR-12.26 | **Light and dark are both first-class** and both WCAG AA (FR-8.37). The dark theme uses layered surfaces, not one black plane. |
 | FR-12.27 | The theme switch (Claro / Escuro / Sistema) lives in the account menu and persists on the account. |
 | FR-12.28 | Status badges use semantic colours. A warning never uses the loss or destructive colour. |
-| FR-12.29 | Each concept has one wording across all screens, and the active navigation state looks the same everywhere. |
+| FR-12.29 | Each concept has one wording across all screens — estimates read “Valor estimado” or “Custo estimado”, each explained — and the active navigation state looks the same everywhere. |
 | FR-12.30 | **No total is summed across different units.** "Precisa da sua atenção" names, for every item, the asset, the movement type and what resolves it. |
+| FR-12.31 | Every block of content sits in a panel with a header; corner radius 8 px for panels, 6 px for controls. |
+| FR-12.32 | Every create and edit form uses one two-column panel layout, with Cancelar and the primary action at the bottom right. |
+| FR-12.33 | Money charts label axes in abbreviated reais and show the exact amount with centavos in the tooltip. |
+| FR-12.34 | The cost of current holdings reads **Valor aplicado**; net money put in reads **Aportes líquidos**; each is explained in place. |
+| FR-12.35 | Transações fits the page width without horizontal scrolling. |
 
 ---
 
@@ -1260,7 +1265,7 @@ Every requirement from the original brief, and where it is met.
 | User must see only its own investments | §8.1 (FR-8.1–8.5) | PostgreSQL RLS as enforcement floor, not just query filters |
 | User PII should follow security rules defined at LGPD | §8.2 (FR-8.6–8.22) | Minimization (notably CPF never stored), legal bases, Art. 18 rights, retention, incident response |
 | **System should be configurable as much as possible** | **§8.7 (FR-8.41–8.50)** | Operational parameters are runtime config with defined resolution order, startup validation and audit. Registry of 18 initial keys. Explicit boundary: calculation conventions, security controls and monetary precision stay fixed — see FR-8.48–8.50 |
-| **Redesign the interface: usability, functionality, a design system and a colour palette, light and dark modes, and one standard way to organise pages** | **F11 (FR-12.1–12.30)** | Owner-approved prototype first (SPEC-022 DL-022-01). Five destinations split current state (Portfólio) from performance over time (Relatórios), modelled on the owner's reference tool. Setup moves to Configurações and personal settings to an account menu with sign-out. A navy brand in first-class light and dark themes. Tabs and paginated tables replace long single pages. Money and chart values can be masked. Visual implementation is amended into `docs/guidelines/DESIGN.md` |
+| **Redesign the interface: usability, functionality, a design system and a colour palette, light and dark modes, and one standard way to organise pages** | **F11 (FR-12.1–12.35)** | Owner-approved prototype first (SPEC-022 DL-022-01). Five destinations split current state (Portfólio) from performance over time (Relatórios), modelled on the owner's reference tool. Setup moves to Configurações and personal settings to an account menu with sign-out. A navy brand in first-class light and dark themes. Tabs and paginated tables replace long single pages. Money and chart values can be masked. Visual implementation is amended into `docs/guidelines/DESIGN.md` |
 
 ---
 

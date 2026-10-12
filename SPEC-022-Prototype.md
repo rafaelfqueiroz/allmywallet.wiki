@@ -67,3 +67,97 @@ The five-destination sidebar and the top bar with the masking toggle, with the a
 ### Dark
 
 ![Configurações › Carteiras, dark theme](images/spec-022/11-carteiras-escuro.png)
+
+## Ajustes de 12/10/2026
+
+After [#203](https://github.com/rafaelfqueiroz/allmywallet/issues/203)–[#214](https://github.com/rafaelfqueiroz/allmywallet/issues/214) landed, the owner reviewed the interface and reported thirteen gaps. These frames settle each of them and were approved on **2026-10-12** ([SPEC-022](SPEC-022-Interface-Design-Navigation) DL-022-24). The adjustment issues under [#201](https://github.com/rafaelfqueiroz/allmywallet/issues/201) are measured against them.
+
+- **Source:** https://claude.ai/artifact/PxC7sxodnp7rrsRQwhBcLT, private to the owner. Every image below is rendered from that source at 1440 px.
+- **Data:** fictitious.
+- **Themes:** the light frames were approved. The dark ones are the same source rendered with the approved dark tokens.
+- **Rules:** BR-022-16, 18, 32 and 36–40. Popups and menus are drawn open where the frame demonstrates them.
+
+### Dashboard
+
+Renamed from Painel. Every block sits in a panel, with corners of 8 px. The figure labelled "Valor aplicado" is the cost of current holdings, and its info icon explains it.
+
+![Dashboard, light theme](images/spec-022/12-ajustes-dashboard-claro.png)
+
+![Dashboard, dark theme](images/spec-022/13-ajustes-dashboard-escuro.png)
+
+### Transações
+
+- 8 columns instead of 11, and no horizontal scrolling.
+- The broker sits under the asset, and status and origin share one cell.
+- Row actions live in a "⋯" menu.
+- Columns have fixed widths. Text that does not fit ends in an ellipsis, and the full text opens on hover, focus or tap.
+- Bulk actions sit on a bar above the table.
+- "Custo estimado" sits under the price it qualifies.
+
+![Transações, light theme](images/spec-022/14-ajustes-transacoes-claro.png)
+
+![Transações, dark theme](images/spec-022/15-ajustes-transacoes-escuro.png)
+
+### Standard form — Editar carteira
+
+- The form sits in a panel, with fields in 2 columns and labels above them.
+- Instructions sit behind an info icon, shown open here on Tolerância.
+- The delete button is at the bottom left. Cancelar and Salvar are at the bottom right.
+- Below the form, a paginated table lists the assigned assets.
+
+![Editar carteira, light theme](images/spec-022/16-ajustes-formulario-claro.png)
+
+![Editar carteira, dark theme](images/spec-022/17-ajustes-formulario-escuro.png)
+
+### Configurações › Carteiras › Minhas carteiras
+
+Sections are main tabs; each section's tasks are pill tabs, with the primary action on the same row.
+
+![Configurações › Carteiras, light theme](images/spec-022/18-ajustes-config-carteiras-claro.png)
+
+![Configurações › Carteiras, dark theme](images/spec-022/19-ajustes-config-carteiras-escuro.png)
+
+### Configurações › Importar › Enviar
+
+The upload sits beside the B3 export guide.
+
+![Importar › Enviar, light theme](images/spec-022/20-ajustes-config-importar-enviar-claro.png)
+
+![Importar › Enviar, dark theme](images/spec-022/21-ajustes-config-importar-enviar-escuro.png)
+
+### Configurações › Importar › Histórico
+
+A paginated table with semantic status badges. The "⋯" menu of a failed import offers Descartar ([#200](https://github.com/rafaelfqueiroz/allmywallet/issues/200)).
+
+![Importar › Histórico, light theme](images/spec-022/22-ajustes-config-importar-historico-claro.png)
+
+![Importar › Histórico, dark theme](images/spec-022/23-ajustes-config-importar-historico-escuro.png)
+
+### Configurações › Observar preços › Regras
+
+![Observar preços, light theme](images/spec-022/24-ajustes-config-observar-claro.png)
+
+![Observar preços, dark theme](images/spec-022/25-ajustes-config-observar-escuro.png)
+
+### Standard — tables and panels
+
+- The anatomy of a panel.
+- Text aligns left and numbers right.
+- Columns keep the same width when values are hidden.
+- Long text is truncated.
+- Which tables paginate and which do not.
+
+![Tables and panels, light theme](images/spec-022/26-ajustes-padrao-tabelas-claro.png)
+
+![Tables and panels, dark theme](images/spec-022/27-ajustes-padrao-tabelas-escuro.png)
+
+### Standard — charts and labels
+
+- Axes in abbreviated reais, and tooltips with the exact amount.
+- The masked state of a chart.
+- "Valor estimado" and "Custo estimado", each with its explanation.
+- "Valor aplicado" and "Aportes líquidos", each with its explanation.
+
+![Charts and labels, light theme](images/spec-022/28-ajustes-padrao-graficos-claro.png)
+
+![Charts and labels, dark theme](images/spec-022/29-ajustes-padrao-graficos-escuro.png)

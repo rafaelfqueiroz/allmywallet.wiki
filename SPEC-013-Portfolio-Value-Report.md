@@ -23,7 +23,7 @@ Its central purpose is decomposition. A portfolio that grew from R$100k to R$150
 | BR-013-01 | Chart total portfolio value over time at daily granularity, aggregated to weekly or monthly for long periods. |
 | BR-013-02 | **Decompose growth into three distinct drivers: net contributions, price change, and earnings received.** This is the report's reason to exist. |
 | BR-013-03 | The three drivers must reconcile: `closing value − opening value = net contributions + price change + earnings`. |
-| BR-013-04 | Show current total value, total invested (net contributions), and absolute and percentage gain. |
+| BR-013-04 | Show current total value, total invested (net contributions), and absolute and percentage gain. In the pt-BR interface total invested is labelled **Aportes líquidos**, explained in place, so it is never confused with Portfólio's **Valor aplicado** (the cost of current holdings). *(Amended 2026-10-12 — SPEC-022 BR-022-39, DL-022-20.)* |
 | BR-013-05 | Show value split by the selected grouping (SPEC-011) at any point on the timeline, as a stacked series — so the user can watch the fixed-income share grow relative to equities. **Limited to the dimensions the snapshot decomposes**, which is asset class alone; for any other dimension the report names the missing history rather than rendering empty or back-projected bands (DL-013-07). |
 | BR-013-06 | Show monthly net contribution as a separate bar series, itself breakable by the selected grouping. |
 | BR-013-07 | **Mark estimated values distinctly from observed market prices.** Accrued fixed income is an estimate (SPEC-009, BR-009-11); a chart blending it invisibly with observed prices misrepresents the precision the product has. |
