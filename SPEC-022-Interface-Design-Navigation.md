@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | Draft |
-| **PRD source** | [F11](PRD#f11--interface-design--navigation) (FR-12.1–12.35) |
+| **PRD source** | [F11](PRD#f11--interface-design--navigation) (FR-12.1–12.36) |
 | **Depends on** | SPEC-001, SPEC-002, SPEC-004, SPEC-005, SPEC-010, SPEC-011, SPEC-016, SPEC-018, SPEC-020 |
 | **Required by** | — |
 | **Milestone** | M10 |
@@ -106,6 +106,7 @@ Setup moves away from figures. Creating wallets and assigning assets, importing 
 | BR-022-31 | Status badges use **semantic colours**: success, in progress, warning, danger and neutral. A warning, such as an open divergence, never uses the loss colour or the destructive-action colour (DESIGN.md DS-05). |
 | BR-022-32 | **Each concept has one wording across all screens**, and a label sits beside the figure it qualifies. Estimates are two concepts with two labels: **Valor estimado** beside a value priced from a contracted indexer rather than a market (SPEC-009 BR-009-11), and **Custo estimado** beside a cost or *preço médio* that includes an acquisition B3 states no price for (SPEC-007 BR-007-06). Each label carries an info icon that opens its explanation on hover, focus and tap (BR-022-20) — never only the browser's native title. *(Amended 2026-10-12 — see DL-022-19.)* |
 | BR-022-38 | **A money chart shows reais.** Its value axis reads in abbreviated reais — “R$ 250 mil”, “R$ 1,2 mi”, whole reais below one thousand. Its tooltip shows the date and the **exact amount with centavos**, formatted on the server from the decimal value (ARCHITECTURE AR-09), never from the number the chart plots. Masked, both read `R$ ••••••` (BR-022-24). *(Added 2026-10-12 — see DL-022-23.)* |
+| BR-022-42 | **A chart's date axis reads pt-BR months, never an ISO date.** A daily series ticks as month and year — “nov/25”, “jan/26”; a monthly series as the month alone — “nov”, “jan”, “set”. The tooltip keeps the full date or month (BR-022-38). BR-016-18 applies to chart axes too. *(Added 2026-10-17 — see DL-022-26.)* |
 | BR-022-33 | The active navigation item **looks the same on every destination**, and looks different from the keyboard focus ring. |
 
 ## Figures that read wrong
@@ -155,6 +156,7 @@ Setup moves away from figures. Creating wallets and assigning assets, importing 
 - [ ] A truncated cell ends in an ellipsis and shows its full text on hover, focus and tap; no number is truncated.
 - [ ] Every create and edit form uses the two-column panel layout, with Cancelar and the primary action at the bottom right and any destructive action at the bottom left.
 - [ ] Every money chart's axis reads in abbreviated reais and its tooltip shows the exact amount with centavos, matching the figure in the table beside it.
+- [ ] No chart axis shows an ISO date: daily series tick as “nov/25”, monthly series as “nov”.
 - [ ] Portfólio and the Dashboard say “Valor aplicado”, Relatórios says “Aportes líquidos”, and each explains itself through an info icon.
 - [ ] Transações renders without horizontal scrolling at 1280 px with 10 000 transactions.
 
@@ -198,6 +200,7 @@ Setup moves away from figures. Creating wallets and assigning assets, importing 
 | DL-022-23 | **Money axes in abbreviated reais; tooltips with the exact amount, formatted from the decimal on the server.** *(2026-10-12.)* | Full amounts on the axis | Owner's choice. The charts printed the raw plotting coordinate — no currency and float formatting — because a formatter existed only for the masked state. Full amounts widen the axis and crowd the plot. Formatting the tooltip from the coordinate would put a float-derived figure in front of the user (ARCHITECTURE AR-06/AR-09), so the exact amount travels with each point as a server-formatted string. |
 | DL-022-24 | **The adjustment frames are approved (2026-10-12):** [rendered on SPEC-022-Prototype › Ajustes](SPEC-022-Prototype#ajustes-de-12102026); source https://claude.ai/artifact/PxC7sxodnp7rrsRQwhBcLT — Dashboard, Transações, the standard form, the four Configurações tabs, and the table, panel, chart and label standards, in both themes. Every adjustment PR is measured against them, as DL-022-01 does for the prototype. | — | The owner reviewed the UI after #203–#214 and found thirteen gaps; frames remove the guessing that let screens diverge. Owner's approval of the light frames; the dark versions are the same source rendered with the approved dark tokens. Every block in a panel and the 8 px radius are part of what was approved. |
 | DL-022-25 | **The remaining wide tables fit by merging columns** — holdings 10 → 6, Carteiras' balancing 8 → 6, the composition history long-format, rule actions in a “⋯” menu — **and holdings' figures sized to what they hold**: a price 13ch (R$ 9.999.999,99), a holding's value and gain 16ch (±R$ 999.999.999,99). *(2026-10-13.)* | Horizontal scroll inside the panel; for the composition history, a class selector or shares in % only; for the rules, Último e-mail under the state | Owner's approval of the proposal in [#245](https://github.com/rafaelfqueiroz/allmywallet/issues/245). Four 19ch money columns alone take ~670 px of the ~944 px panel, so no seven-column holdings table fits. Sorting by class, sector and watch state (holdings) and by quantity and count of cotas (balancing) is dropped; the share loses no sort, since it orders as the value does. The long format fits for any number of classes and keeps every figure in reais. The rules table fits once Configurações loses its side sub-navigation (BR-022-16, #241). |
+| DL-022-26 | **Chart date axes read pt-BR months** — “nov/25” for a daily series, “nov” for a monthly one — as drawn in the approved chart frame (DL-022-24). *(2026-10-17.)* | Leave it to the frame alone; full `dd/mm/yyyy` ticks | Owner's choice. Every chart printed its raw key (`2026-09-30`, `2026-09`) because no `XAxis` had a formatter, which BR-016-18 already forbids. The frame showed the target but no rule stated it, so no review could hold a chart to it. Full dates crowd the axis, and the tooltip already carries the exact date. Implemented in [#251](https://github.com/rafaelfqueiroz/allmywallet/issues/251). |
 
 # Approved tokens
 

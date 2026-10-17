@@ -838,6 +838,7 @@ The navigation follows one distinction: **what the user holds now** (Portfólio)
 | FR-12.33 | Money charts label axes in abbreviated reais and show the exact amount with centavos in the tooltip. |
 | FR-12.34 | The cost of current holdings reads **Valor aplicado**; net money put in reads **Aportes líquidos**; each is explained in place. |
 | FR-12.35 | Transações fits the page width without horizontal scrolling. |
+| FR-12.36 | Chart date axes read pt-BR months (“nov/25”, “nov”), never ISO dates. |
 
 ---
 
@@ -1265,7 +1266,7 @@ Every requirement from the original brief, and where it is met.
 | User must see only its own investments | §8.1 (FR-8.1–8.5) | PostgreSQL RLS as enforcement floor, not just query filters |
 | User PII should follow security rules defined at LGPD | §8.2 (FR-8.6–8.22) | Minimization (notably CPF never stored), legal bases, Art. 18 rights, retention, incident response |
 | **System should be configurable as much as possible** | **§8.7 (FR-8.41–8.50)** | Operational parameters are runtime config with defined resolution order, startup validation and audit. Registry of 18 initial keys. Explicit boundary: calculation conventions, security controls and monetary precision stay fixed — see FR-8.48–8.50 |
-| **Redesign the interface: usability, functionality, a design system and a colour palette, light and dark modes, and one standard way to organise pages** | **F11 (FR-12.1–12.35)** | Owner-approved prototype first (SPEC-022 DL-022-01). Five destinations split current state (Portfólio) from performance over time (Relatórios), modelled on the owner's reference tool. Setup moves to Configurações and personal settings to an account menu with sign-out. A navy brand in first-class light and dark themes. Tabs and paginated tables replace long single pages. Money and chart values can be masked. Visual implementation is amended into `docs/guidelines/DESIGN.md` |
+| **Redesign the interface: usability, functionality, a design system and a colour palette, light and dark modes, and one standard way to organise pages** | **F11 (FR-12.1–12.36)** | Owner-approved prototype first (SPEC-022 DL-022-01). Five destinations split current state (Portfólio) from performance over time (Relatórios), modelled on the owner's reference tool. Setup moves to Configurações and personal settings to an account menu with sign-out. A navy brand in first-class light and dark themes. Tabs and paginated tables replace long single pages. Money and chart values can be masked. Visual implementation is amended into `docs/guidelines/DESIGN.md` |
 
 ---
 
