@@ -451,7 +451,7 @@ The free tier updates roughly every 30 minutes. Polling faster buys nothing: the
 
 This directly addresses intraday movement — a portfolio checked at 14:00 reflects roughly where the market is, not yesterday's close. What it does not do is claim to be live.
 
-**The free tier's real constraint is not the delay — it's the request budget.** The free plan allows **15,000 requests/month at one ticker per call**. That combination, not the 30-minute lag, is what sets the ceiling. Three rules keep spend proportional to what is actually being looked at — they are specified in F6.3 and are the reason the budget is survivable at all:
+**The free tier's real constraint is not the delay — it's the request budget.** The free plan allows **1,000 requests per rolling 30 days at one ticker per call** (15,000/month until November 2026). *(Amended 2026-12-02 — brapi cut the free plan; see [SPEC-008](SPEC-008-Market-Data-Service) DL-008-15.)* That combination, not the 30-minute lag, is what sets the ceiling. Three rules keep spend proportional to what is actually being looked at — they are specified in F6.3 and are the reason the budget is survivable at all:
 
 1. **Poll only while the market is open.** A closed market produces no new prices, so a request made at 21:00 buys nothing. Outside the session the stored value *is* the correct answer.
 2. **Poll only assets someone actually holds.** The catalog is thousands of instruments; the polling set is the few dozen in real portfolios.
@@ -465,7 +465,7 @@ Budget with those rules, reserving 10% of the quota for on-demand lookups:
 | Every 60 min | 7 + 1 = 8 | 168 | ~80 |
 | Every 2 h | 3 + 1 = 4 | 84 | ~160 |
 
-*(~7-hour session, 21 trading days, 13,500 calls/month for scheduled polling and 1,500 — about 71/trading day — reserved for on-demand lookups)*
+*(~7-hour session, 21 trading days, 13,500 calls/month for scheduled polling and 1,500 — about 71/trading day — reserved for on-demand lookups. **This table describes the 15,000/month plan.** On 1,000 per rolling 30 days, the allowance buys ~3 intraday polls a day for ~13 assets, and every other held asset is valued at B3's official close — SPEC-008 BR-008-22, BR-008-24.)*
 
 The one deliberate call outside session hours is the post-close capture of the **official closing price** (FR-6.2). It is worth its 21 calls/asset/month: the last 30-minute-delayed intraday quote is not the close, and every historical return computed from it would be permanently and invisibly wrong.
 
@@ -1117,9 +1117,9 @@ The clearest live example is the quote cadence: FR-6.15 already requires the sys
 | Key | Default | Level | Source requirement |
 |---|---|---|---|
 | Quote refresh cadence | ~30 min | Deployment | FR-6.1, FR-6.15 |
-| Quote cadence degradation ladder | 30 → 60 → 120 min | Deployment | FR-6.15 |
+| Intraday polls per asset per day | 3 | Deployment | FR-6.15 |
 | On-demand budget reserve | 10% of quota | Deployment | FR-6.21 |
-| Provider monthly quota | 15,000 | Deployment | F6.1 |
+| Provider request quota | 1,000 per rolling 30 days | Deployment | F6.1 |
 | Budget alert threshold | 70% | Deployment | FR-6.13 |
 | Market data provider | brapi.dev free | Deployment | FR-6.10 |
 | Trading calendar & session hours | B3 calendar | Deployment (as data) | FR-6.6 |
@@ -1234,7 +1234,7 @@ M0–M2 constitute the smallest genuinely useful product: consolidated, trustwor
 | R2 | **B3 changes its export format**, breaking parsers. | Medium | High | Structure-based detection (FR-2.5/2.6) rather than fixed positions; unmapped data surfaced not dropped (FR-2.19); fast parser-fix path |
 | R3 | **Calculation disputes.** User's broker shows a different number and trust collapses. | Medium | High | Conventions documented in-product (§6); every figure traceable to transactions (FR-3.4); explain TWR vs XIRR inline (FR-5.7) |
 | R4 | **Fixed-income accrual diverges** from the issuer's actual figure. | Medium | Medium | Values explicitly labelled estimated (CR-1); gross-of-tax stated plainly; reconciliation against the B3 Posição snapshot |
-| R5 | **Free quote tier is outgrown or withdrawn.** The 15k requests/month, 1-ticker-per-call budget caps the distinct-asset universe at roughly 51 at a 30-minute cadence — low enough that growth will reach it. | **High** | Medium | Quotes shared across tenants so the ceiling counts distinct assets, not users (FR-6.8); automatic cadence degradation before quota exhaustion (FR-6.15); stale marking rather than silent staleness (FR-6.16); provider interface makes a paid upgrade a config change (FR-6.10) |
+| R5 | **Free quote tier is outgrown or withdrawn.** *(Realised 2026-11-27: brapi cut the free plan to 1,000 requests per rolling 30 days — SPEC-008 DL-008-15.)* The 15k requests/month, 1-ticker-per-call budget caps the distinct-asset universe at roughly 51 at a 30-minute cadence — low enough that growth will reach it. | **High** | Medium | Quotes shared across tenants so the ceiling counts distinct assets, not users (FR-6.8); automatic cadence degradation before quota exhaustion (FR-6.15); stale marking rather than silent staleness (FR-6.16); provider interface makes a paid upgrade a config change (FR-6.10) |
 | R6 | **Cross-tenant data leak** — the most serious failure mode this product has. | Low | Severe | RLS as enforcement floor (FR-8.1), non-bypassing role (FR-8.2), isolation tests on every entity (FR-8.4) |
 | R7 | **Perceived as investment advice**, attracting regulatory attention. | Low | High | No recommendations; concentration flags explicitly informational (FR-5.24); clear disclaimers |
 
