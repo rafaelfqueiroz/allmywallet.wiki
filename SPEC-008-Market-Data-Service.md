@@ -37,7 +37,7 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 
 | ID | Rule |
 |---|---|
-| BR-008-05 | Scheduled polling runs **only while the B3 regular session is open**, for **only those assets held in at least one user's non-zero position**. |
+| BR-008-05 | Scheduled polling runs **only while the B3 regular session is open**, for **only those assets held in at least one user's non-zero position** — and, within those, only the intraday set the budget affords (BR-008-22). *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
 | BR-008-06 | Outside the session — pre-open, post-close, weekends, B3 holidays — **no quote request is made at all**. The stored value is served as-is and is the correct answer. |
 | BR-008-07 | The trading calendar, including half-sessions, is data driven by configuration, never hardcoded hours. |
 | BR-008-08 | The polling set is **derived, not configured**: exactly the distinct assets in at least one non-zero position. An asset entering any portfolio joins on the next cycle; an asset nobody holds drops out. |
@@ -61,12 +61,12 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 
 | ID | Rule |
 |---|---|
-| BR-008-19 | The free plan allows 15,000 requests/month at **one ticker per call**. That combination, not the delay, sets the ceiling. |
+| BR-008-19 | The free plan allows **1,000 requests per rolling 30 days** at **one ticker per call**. That combination, not the delay, sets the ceiling. The quota and its window are configuration (`quotes.request_quota`, `quotes.quota_window_days`); when the provider reports its own quota state on a response (`x-ratelimit-limit`, `x-ratelimit-remaining`, `x-ratelimit-window`), that report is authoritative and caps spending. *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
 | BR-008-20 | A configured share of the quota (default 10%) is **reserved for on-demand lookups**, so user-driven searches can never starve the scheduled polling that keeps real portfolios valued. |
-| BR-008-21 | Budget consumption is tracked continuously with projected month-end burn visible to operators; crossing the alert threshold (default 70%) raises an alert. |
-| BR-008-22 | **Cadence degrades automatically** (30 → 60 → 120 min) when the distinct-asset universe outgrows what the current cadence and quota allow, rather than exhausting the budget mid-month. Operators are alerted; it is the signal to consider a paid tier. |
-| BR-008-23 | An autonomous degradation is stored as runtime state, distinct from operator config, and survives a deploy (SPEC-002, BR-002-05/06). |
-| BR-008-24 | If the quota is exhausted anyway, the last known quote is retained and **clearly marked stale**. Portfolio value is never shown as current when it is not. |
+| BR-008-21 | Budget consumption is tracked continuously **over the provider's rolling window**, with projected burn over that window visible to operators; crossing the alert threshold (default 70%) raises an alert. **Every request sent counts**, accepted or refused, and so does the once-daily index fetch (IBOV). *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
+| BR-008-22 | **The budget decides which assets get intraday quotes, not how often all of them do.** Each trading day may spend at most the scheduled share divided by the trading days in the window. After the index fetch, that allowance buys `quotes.intraday_polls_per_asset` polls (default 3, spread evenly over the session) for as many assets as it covers, ranked: an active, unmuted watch rule (SPEC-018) first, then position market value summed across all users. When the intraday set is smaller than the polling set, operators are alerted; it is the signal to consider a paid tier. *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
+| BR-008-23 | The intraday plan is derived each cycle from config, the calendar and usage, never stored. What *is* autonomous — the provider's last reported quota state and a refusal hold (BR-008-27) — is runtime state, distinct from operator config, and survives a deploy (SPEC-002, BR-002-05/06). *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
+| BR-008-24 | An asset outside the intraday set is valued at its **latest official close** (BR-008-30) and shows that close's date — it is not stale, it is a different, stated tier (BR-008-04). An intraday quote older than that close is never shown over it. If the quota is exhausted anyway, the last known value is retained and **clearly marked stale**. Portfolio value is never shown as current when it is not. *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
 | BR-008-25 | Quotes are shared across all tenants and stored once — they are not personal data. The ceiling therefore counts distinct assets held across all users, not per user. |
 
 ## Reliability
@@ -76,7 +76,7 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 | BR-008-26 | Providers sit behind a provider interface. Changing vendor or delay tier must not touch valuation logic. |
 | BR-008-30 | **Closes for any past trading day come from B3's COTAHIST**, fetched without credentials: the daily file for recent days, the annual file for deep history. The intraday provider's history window never bounds which closes can be loaded, and no close is taken from it. *(2026-09-28, DL-008-14.)* |
 | BR-008-31 | **B3's historical and end-of-day data are used only to value and chart the user's own portfolio.** Under B3's *Política de Consumo de Market Data* (in force from 2026-01-01, §3.3.2 and §12) they may build informational charts and tables. Selling them, redistributing them, offering them for download, storing them to build a product, or deriving an index or financial product from them needs a B3 licence. A release beyond the personal instance is reviewed against that policy first. *(2026-09-28, DL-008-14.)* |
-| BR-008-27 | Failures retry with backoff; persistent failure alerts operators and marks the data stale in the UI. |
+| BR-008-27 | Failures retry with backoff; persistent failure alerts operators and marks the data stale in the UI. **A quota refusal (HTTP 429) is not a failure to retry**: it holds every quote request until the provider's `retry-after` has passed, and at least until the next session. A failed asset is not re-requested every cycle. *(Amended 2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271) — see DL-008-15.)* |
 | BR-008-28 | A user can manually refresh their portfolio's valuation, rate-limited. **Outside session hours this recomputes from stored quotes with no provider call**, and says so rather than appearing to do nothing. |
 
 ## Corporate event factors
@@ -87,17 +87,22 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 
 ### Budget reference
 
-| Cadence | Calls/asset/day | Calls/asset/month | Distinct held assets supported |
-|---|---|---|---|
-| 30 min | 14 intraday + 1 close = 15 | 315 | **~42** |
-| 60 min | 8 | 168 | ~80 |
-| 120 min | 4 | 84 | ~160 |
+| | Free plan (1,000 / rolling 30 days) |
+|---|---|
+| Scheduled share (90%) | 900 |
+| Trading days in a 30-day window | ~21 |
+| Daily allowance | ~42 |
+| Index fetch (IBOV) | 1 / day |
+| Intraday set at 3 polls/asset/day | **~13 assets** |
+| One poll/day for every asset | fits only ~42 assets |
 
-*(~7-hour session, 21 trading days, 13,500 scheduled + 1,500 on-demand calls/month)*
+*(The Startup plan — 150,000 requests, 10 tickers per call — fits the original 30-minute cadence for every held asset.)*
 
 # Acceptance Criteria
 
-- [ ] During an open session, held assets refresh at the configured cadence.
+- [ ] During an open session, only the intraday set is polled, each asset `quotes.intraday_polls_per_asset` times spread over the session, and a day never spends more than its allowance.
+- [ ] The intraday set ranks watched assets first, then by position market value; with 63 held assets and the free plan it holds ~13.
+- [ ] An asset outside the intraday set shows its latest official close and that close's date, never an older intraday quote.
 - [ ] **Outside session hours, weekends and B3 holidays, zero provider requests are made** — asserted by counting provider calls over a simulated weekend.
 - [ ] Only assets in a non-zero position are polled; an asset in the catalog but held by nobody is never polled.
 - [ ] Buying a new asset adds it to the polling set on the next cycle with no manual step.
@@ -111,7 +116,10 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 - [ ] A typo'd ticker is rejected against the catalog with no provider call.
 - [ ] On-demand lookups are rate-limited per user.
 - [ ] On-demand spend is capped at the reserve and cannot consume scheduled polling budget.
-- [ ] Cadence degrades automatically when the asset universe outgrows the quota, alerts operators, and survives a deploy.
+- [ ] Every request sent counts against the window, accepted or refused, including the IBOV fetch; a failed asset is not re-requested every cycle.
+- [ ] The provider's reported `x-ratelimit-remaining` caps spending when present.
+- [ ] A 429 holds every quote request until `retry-after` has passed — asserted by counting provider calls over the following cycles — and the hold survives a worker restart.
+- [ ] Operators are alerted when the intraday set is smaller than the polling set.
 - [ ] With the quota exhausted, values display with an explicit stale marker.
 - [ ] Every current-value screen shows the quote timestamp and delay tier.
 - [ ] Manual refresh outside session hours makes no provider call and explains why.
@@ -148,3 +156,4 @@ Three scope rules keep spend proportional to what is actually being looked at, a
 | DL-008-12 | **Tesouro titles are catalogued under B3's name, and the sync stores the whole published history.** *(2026-09-27, [#152](https://github.com/rafaelfqueiroz/allmywallet/issues/152), [#161](https://github.com/rafaelfqueiroz/allmywallet/issues/161), [#164](https://github.com/rafaelfqueiroz/allmywallet/issues/164).)* | Catalogue under Tesouro Transparente's product and maturity date; keep only the latest published day | B3's name is what both extracts carry — Movimentação states no maturity — and what the ledger already holds, so translating at the sync moves market data only. The source republishes every title's history daily; storing only the latest day lost every day a run was missed and never loaded anything before the first run. |
 | DL-008-13 | **The year in an Educa+ or Renda+ name is the year payments start.** *(2026-09-27, [#164](https://github.com/rafaelfqueiroz/allmywallet/issues/164); acknowledged by the owner after research.)* | Take it as the maturity year; confirm it against Posição's `Vencimento` on import | Tesouro Direto sells the titles under the conversion year — `Tesouro Educa+ 2026` matures on 15/12/2030 ([Status Invest](https://statusinvest.com.br/tesouro/tesouro-educa-2026), [B3 Educação](https://edu.b3.com.br/w/tesouro-educa)) — and B3, which operates Tesouro Direto, writes the commercial names (`Tesouro RendA+`, `Tesouro Educa+`, [OC 055/2025](https://www.b3.com.br/data/files/17/55/32/5A/6E6CA9105B12E5A9AC094EA8/OC%20055-2025-VPC%20COMUNICADO%20AOS%20PARTICIPANTES%20DO%20TESOURO%20DIRETO%20PRIMEIRA%20AMORTIZACAO%20DO%20NTNB1%20RENDA%20E%20EDUCA.pdf)) as it does for every other title. Confirming against `Vencimento` means a Posição parser change and a re-verified B3 guide (SPEC-020) to guard a naming no source uses. |
 | DL-008-14 | **Official and historical closes come from B3's COTAHIST; the quote provider serves intraday only.** *(2026-09-28, [#171](https://github.com/rafaelfqueiroz/allmywallet/issues/171), [#144](https://github.com/rafaelfqueiroz/allmywallet/issues/144).)* | Keep brapi for closes and history; a paid brapi tier (Startup: 1 year of history, Pro: 10+); the nearest later stored close | brapi's free plan serves only three months of history (brapi.dev/pricing), so no close older than that can be loaded, which blocks #144's 2024 subscription closes. Its live quote taken at 17:05 is ~30 minutes delayed, so the 'official close' written to history was an intraday price (PETR4 48,10 against B3's 47,99 on 2026-09-25), which is exactly what DL-008-08 exists to prevent. COTAHIST is B3's own record of every spot-market security since 1986. It is public and needs no credentials, so it fits PRD §4's automatic half and SPEC-003 BR-003-08, like DL-008-11. Its `PREULT` is B3's own closing price, and it is authoritative even where a Posição shows another figure. On 2026-09-25 it matched the Posição for PETR4, VALE3 and MGLU3. SAUD3's Posição showed 13,53, which matches no COTAHIST field that day, against a `PREULT` of 13,46 (#171 D14; acknowledged by the owner). B3's consumption policy limits historical data to informational charts and tables, which is what the product does with it; BR-008-31 keeps that boundary visible for any release. |
+| DL-008-15 | **Stay on the free plan: the quota buys intraday quotes for a ranked subset; everything else is valued at B3's official close.** *(2026-12-02, [#271](https://github.com/rafaelfqueiroz/allmywallet/issues/271); chosen by the owner.)* | Startup plan (R$ 119,99/month, 150,000 requests, 10 tickers per call); one poll per asset per day; round-robin over every asset | brapi cut the free plan to 1,000 requests per rolling 30 days around 2026-11-27 (its 429 body and `x-ratelimit-*` headers; its FAQ still says 15,000). The personal instance holds 63 polled assets, so even one poll each per trading day (~1,300) does not fit, and the cadence ladder of the old BR-008-22 cannot express "poll some, not all". COTAHIST already supplies every official close for free (DL-008-14), so an asset without an intraday quote still has an exact, dated price. Watch rules need intraday prices to fire, and the largest positions move patrimônio most, so they get the allowance. Refused calls are counted by brapi (6,234 recorded in the cycle that exposed this), so they count here too, and a 429 holds polling instead of retrying it. |
